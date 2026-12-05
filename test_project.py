@@ -44,6 +44,7 @@ def test_optimization_is_reproducible_and_q_is_in_grid():
     assert result["minimum_expected_cost"] <= np.min(result["expected_costs"])
     assert result["var_95"] <= result["cvar_95"]
     assert result["eoq"] > 0
+    assert "cost_matrix" not in result
 
 
 def test_dynamic_quantity_grid_covers_high_demand_and_long_lead_optimum():

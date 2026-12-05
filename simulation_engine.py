@@ -208,7 +208,6 @@ def optimize_order_quantity(
         "expected_costs": expected_costs,
         "cvar_costs": cvar_costs,
         "objective_costs": objective_costs,
-        "cost_matrix": cost_matrix,
         "optimum_costs": optimum_costs,
         "eoq": eoq,
         "eoq_expected_cost": eoq_expected_cost,

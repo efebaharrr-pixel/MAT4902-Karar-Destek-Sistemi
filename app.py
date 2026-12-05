@@ -200,6 +200,12 @@ result = cached_optimization(
 
 cost_gap = result["eoq_expected_cost"] - result["minimum_expected_cost"]
 cost_gap_pct = 100.0 * cost_gap / result["eoq_expected_cost"] if result["eoq_expected_cost"] else 0.0
+if cost_gap >= 0:
+    cost_gap_delta = f"{cost_gap_pct:+.1f}% tasarruf"
+    cost_gap_delta_color = "normal"
+else:
+    cost_gap_delta = f"{abs(cost_gap_pct):.1f}% ek maliyet"
+    cost_gap_delta_color = "inverse"
 
 st.subheader("Yönetici Özeti")
 kpi_columns = st.columns(6, border=True)
@@ -211,8 +217,8 @@ kpi_columns[4].metric("CVaR (%95)", f"${result['cvar_95']:,.0f}")
 kpi_columns[5].metric(
     "EOQ'ya göre maliyet farkı",
     f"${cost_gap:,.0f}",
-    delta=f"{cost_gap_pct:+.1f}% tasarruf",
-    delta_color="normal",
+    delta=cost_gap_delta,
+    delta_color=cost_gap_delta_color,
     help="α = 0 iken beklenen maliyet tasarrufunu gösterir; α > 0 iken model CVaR kuyruk riskini düşürmek için bilinçli risk primi ödeyebilir.",
 )
 if np.isclose(result["q_star"], quantities[0]) or np.isclose(result["q_star"], quantities[-1]):
