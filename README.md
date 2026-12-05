@@ -1,3 +1,5 @@
+Canlı Demo: [Streamlit Cloud Bağlantısı Eklenecek]
+
 # Alüminyum Tedarik Stokastik Karar Destek Sistemi
 
 MAT 4902 bitirme projesi için geliştirilmiş Türkçe Streamlit karar destek uygulaması. Uygulama, talep, aylık fiyat değişim oranı (emtia enflasyonu) ve teslimat süresi belirsizliklerini tek ortak Monte Carlo senaryosunda değerlendirir; Mean–CVaR amaç fonksiyonuna göre sipariş miktarı, VaR/CVaR riski, EOQ karşılaştırması, tarihsel fiyat grafiği ve teslimat gecikmesi stres analizi sunar. Fiyatlar USD/ton cinsindedir; canlı kaynak Yahoo Finance `ALI=F` COMEX alüminyum vadeli serisi, yedek kaynak ise açıkça etiketlenmiş yerel referans serisidir.
@@ -76,7 +78,10 @@ Yahoo Finance ALI=F COMEX alüminyum vadeli verisi edinilebildiğinde aylık kap
 
 ## Kalite Kontrolleri
 
+Geliştirme bağımlılıklarını kurduktan sonra testleri çalıştırın:
+
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

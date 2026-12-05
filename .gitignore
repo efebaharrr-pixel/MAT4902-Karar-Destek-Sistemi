@@ -3,9 +3,20 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+venv/
+
+# Local secrets and environment files
+.env
+.env.*
+*.env
 
 # VS Code
+.vscode/
 test-results/
+
+# Local operating-system files
+*.lnk
+.DS_Store
 
 # Streamlit
 tmp/
