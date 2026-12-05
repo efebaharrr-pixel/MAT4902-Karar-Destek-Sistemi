@@ -213,6 +213,7 @@ kpi_columns[5].metric(
     f"${cost_gap:,.0f}",
     delta=f"{cost_gap_pct:+.1f}% tasarruf",
     delta_color="normal",
+    help="α = 0 iken beklenen maliyet tasarrufunu gösterir; α > 0 iken model CVaR kuyruk riskini düşürmek için bilinçli risk primi ödeyebilir.",
 )
 if np.isclose(result["q_star"], quantities[0]) or np.isclose(result["q_star"], quantities[-1]):
     st.warning("Optimum Q* arama aralığının sınırında; daha geniş bir aralık gerekebilir.")
@@ -223,9 +224,10 @@ with left:
     cost_figure.add_trace(
         go.Scatter(x=quantities, y=result["expected_costs"], mode="lines", name="Beklenen toplam maliyet", line={"color": "#176B67", "width": 3})
     )
-    cost_figure.add_trace(
-        go.Scatter(x=quantities, y=result["objective_costs"], mode="lines", name="Amaç fonksiyonu J(Q)", line={"color": "#C0392B", "width": 2, "dash": "dot"})
-    )
+    if risk_aversion > 0.0:
+        cost_figure.add_trace(
+            go.Scatter(x=quantities, y=result["objective_costs"], mode="lines", name="Amaç fonksiyonu J(Q)", line={"color": "#C0392B", "width": 2, "dash": "dot"})
+        )
     cost_figure.add_trace(
         go.Scatter(
             x=[result["q_star"]], y=[result["minimum_objective_value"]], mode="markers", name="Optimum Q*",

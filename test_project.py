@@ -6,7 +6,7 @@ import pytest
 from data_loader import _fallback_data
 from simulation_engine import (
     build_quantity_grid,
-    delivery_sensitivity,
+    delivery_stress_analysis,
     delivery_stress_levels,
     generate_scenarios,
     optimize_order_quantity,
@@ -155,15 +155,16 @@ def test_scenario_rejects_nan_or_non_integer_count():
         generate_scenarios(100, np.nan, 100, 0.04, 15)
 
 
-def test_delivery_sensitivity_returns_one_cost_row_per_lead_time():
-    scenarios = generate_scenarios(300, 500, 100, 0.04, 15, seed=42)
-    quantities = np.arange(50.0, 525.0, 25.0)
+def test_delivery_stress_analysis_returns_five_finite_monotonic_levels():
+    scenarios = generate_scenarios(500, 500, 100, 0.04, 15, seed=42)
+    quantities = build_quantity_grid(500.0, 15.0, 2500.0, 50.0)
+    lead_levels = delivery_stress_levels(15.0)
 
-    costs = delivery_sensitivity(
+    result = delivery_stress_analysis(
         quantities,
         scenarios,
         base_price=2500,
-        mean_lead_days=np.array([15.0, 30.0, 45.0]),
+        mean_lead_days=lead_levels,
         mean_inflation=0.01,
         sigma_inflation=0.04,
         holding_cost=50,
@@ -171,5 +172,9 @@ def test_delivery_sensitivity_returns_one_cost_row_per_lead_time():
         stockout_penalty=500,
     )
 
-    assert costs.shape == (3, quantities.size)
-    assert np.all(np.isfinite(costs))
+    assert lead_levels.size == 5
+    assert result["expected_costs"].shape == (5, quantities.size)
+    assert np.all(np.isfinite(result["expected_costs"]))
+    assert np.all(np.isfinite(result["q_stars"]))
+    assert np.all(np.isfinite(result["cvar_at_optimum"]))
+    assert np.all(np.diff(result["expected_costs"], axis=0) >= -1e-10)

@@ -31,7 +31,9 @@ def build_quantity_grid(
     rounding_step = np.ceil(raw_step / step_scale) * step_scale
     q_max = np.ceil(required_max / rounding_step) * rounding_step
     split = q_max * 0.25
-    lower_quantities = np.geomspace(1.0, split, 50)
+    scale = max(eoq, mean_demand * (mean_lead_days / 30.0), 100.0)
+    q_min = max(25.0, min(split * 0.5, 0.15 * scale))
+    lower_quantities = np.geomspace(q_min, split, 50)
     upper_quantities = np.linspace(split, q_max, 51)
     return np.unique(np.concatenate((lower_quantities, upper_quantities)))
 
@@ -271,54 +273,3 @@ def delivery_stress_analysis(
     }
 
 
-def delivery_sensitivity(
-    quantities: np.ndarray,
-    scenarios: dict[str, np.ndarray],
-    base_price: float,
-    mean_lead_days: np.ndarray,
-    mean_inflation: float,
-    sigma_inflation: float,
-    holding_cost: float,
-    fixed_order_cost: float,
-    stockout_penalty: float,
-) -> np.ndarray:
-    """Ortak uniform örnekleriyle Poisson teslimat gecikmesi maliyet eğrilerini verir."""
-    quantities = np.asarray(quantities, dtype=float).reshape(-1)
-    mean_lead_days = np.asarray(mean_lead_days, dtype=float).reshape(-1)
-    if quantities.size == 0 or np.any(~np.isfinite(quantities)) or np.any(quantities <= 0):
-        raise ValueError("Sipariş miktarları pozitif ve sonlu olmalıdır.")
-    if mean_lead_days.size == 0 or np.any(~np.isfinite(mean_lead_days)) or np.any(mean_lead_days <= 0):
-        raise ValueError("Ortalama teslimat süreleri pozitif ve sonlu olmalıdır.")
-    if not all(np.isfinite(value) for value in (base_price, mean_inflation, sigma_inflation, holding_cost, fixed_order_cost, stockout_penalty)):
-        raise ValueError("Maliyet ve enflasyon parametreleri sonlu sayılar olmalıdır.")
-    if base_price <= 0 or sigma_inflation < 0 or holding_cost <= 0 or fixed_order_cost < 0 or stockout_penalty < 0:
-        raise ValueError("Maliyet ve oynaklık parametreleri geçersiz.")
-
-    required_keys = ("demand", "lead_uniform", "inflation_shock")
-    if any(key not in scenarios for key in required_keys):
-        raise ValueError("Stres senaryolarında talep, ortak uniform veya enflasyon alanı eksik.")
-    demand = np.asarray(scenarios["demand"], dtype=float).reshape(-1)
-    lead_uniform = np.asarray(scenarios["lead_uniform"], dtype=float).reshape(-1)
-    inflation_shock = np.asarray(scenarios["inflation_shock"], dtype=float).reshape(-1)
-    if demand.size == 0 or demand.size != lead_uniform.size or demand.size != inflation_shock.size:
-        raise ValueError("Stres senaryo dizilerinin uzunlukları eşleşmelidir.")
-    if np.any(~np.isfinite(demand)) or np.any(demand < 0):
-        raise ValueError("Talep senaryoları negatif veya sonsuz olamaz.")
-    if np.any(~np.isfinite(lead_uniform)) or np.any((lead_uniform < 0) | (lead_uniform > 1)):
-        raise ValueError("Ortak uniform senaryoları [0, 1] aralığında olmalıdır.")
-    if np.any(~np.isfinite(inflation_shock)):
-        raise ValueError("Enflasyon senaryoları sonsuz veya tanımsız olamaz.")
-    q = quantities[None, :]
-    inflation = np.maximum(-0.95, mean_inflation + sigma_inflation * scenarios["inflation_shock"])
-    purchase_cost = float(np.mean(base_price * (1.0 + inflation) * demand))
-    holding = holding_cost * q / 2.0
-    ordering = fixed_order_cost * demand.mean() / q
-    expected_costs = np.empty((mean_lead_days.size, quantities.size), dtype=float)
-    for index, lead_mean in enumerate(mean_lead_days):
-        lead_days = _poisson_from_uniforms(scenarios["lead_uniform"], float(lead_mean))
-        lead_demand = demand[:, None] * lead_days[:, None] / 30.0
-        shortage = np.maximum(0.0, lead_demand - q)
-        expected_costs[index] = (
-            purchase_cost + holding + ordering + stockout_penalty * shortage.mean(axis=0)
-        )
-    return expected_costs
