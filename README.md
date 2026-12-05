@@ -1,4 +1,4 @@
-Canlı Demo: [Streamlit Cloud Bağlantısı Eklenecek]
+Canlı Demo: [Alüminyum Tedarik DSS](https://e6dagy7dyqxh6wpbxmh4tb.streamlit.app/)
 
 # Alüminyum Tedarik Stokastik Karar Destek Sistemi
 
