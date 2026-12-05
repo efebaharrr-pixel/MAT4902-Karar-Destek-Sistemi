@@ -4,7 +4,13 @@ import numpy as np
 import pytest
 
 from data_loader import _fallback_data
-from simulation_engine import delivery_sensitivity, generate_scenarios, optimize_order_quantity
+from simulation_engine import (
+    build_quantity_grid,
+    delivery_sensitivity,
+    delivery_stress_levels,
+    generate_scenarios,
+    optimize_order_quantity,
+)
 
 
 def test_scenarios_are_reproducible_and_valid():
@@ -20,7 +26,7 @@ def test_scenarios_are_reproducible_and_valid():
 
 def test_optimization_is_reproducible_and_q_is_in_grid():
     scenarios = generate_scenarios(1000, 500, 100, 0.04, 15, seed=42)
-    quantities = np.arange(50.0, 2000.0 + 25.0, 25.0)
+    quantities = build_quantity_grid(500.0, 15.0, 2500.0, 50.0)
 
     result = optimize_order_quantity(
         quantities,
@@ -38,6 +44,63 @@ def test_optimization_is_reproducible_and_q_is_in_grid():
     assert result["minimum_expected_cost"] <= np.min(result["expected_costs"])
     assert result["var_95"] <= result["cvar_95"]
     assert result["eoq"] > 0
+
+
+def test_dynamic_quantity_grid_covers_high_demand_and_long_lead_optimum():
+    mean_demand = 10000.0
+    mean_lead_days = 90.0
+    quantities = build_quantity_grid(mean_demand, mean_lead_days, 2500.0, 50.0)
+    scenarios = generate_scenarios(1500, mean_demand, 500.0, 0.04, mean_lead_days, seed=42)
+    result = optimize_order_quantity(
+        quantities,
+        scenarios,
+        base_price=2500.0,
+        mean_demand=mean_demand,
+        mean_inflation=0.01,
+        sigma_inflation=0.04,
+        holding_cost=50.0,
+        fixed_order_cost=2500.0,
+        stockout_penalty=5000.0,
+    )
+
+    required_max = max(2000.0, 2.5 * result["eoq"], 2.5 * mean_demand * (mean_lead_days / 30.0))
+    assert 80 <= quantities.size <= 120
+    assert quantities[-1] >= required_max
+    assert result["q_star"] > 2000.0
+    assert result["q_star"] < quantities[-1]
+
+
+def test_mean_cvar_objective_selects_and_reports_consistent_optimum():
+    scenarios = {
+        "demand": np.full(100, 500.0),
+        "lead_days": np.concatenate((np.zeros(95), np.full(5, 90.0))),
+        "inflation_shock": np.zeros(100),
+    }
+    quantities = np.arange(50.0, 3001.0, 25.0)
+    parameters = {
+        "base_price": 2500.0,
+        "mean_demand": 500.0,
+        "mean_inflation": 0.0,
+        "sigma_inflation": 0.0,
+        "holding_cost": 50.0,
+        "fixed_order_cost": 2500.0,
+        "stockout_penalty": 200.0,
+    }
+    expected_only = optimize_order_quantity(quantities, scenarios, **parameters)
+    risk_averse = optimize_order_quantity(quantities, scenarios, risk_aversion=0.8, **parameters)
+
+    expected_objective = 0.2 * risk_averse["expected_costs"] + 0.8 * risk_averse["cvar_costs"]
+    assert risk_averse["q_star"] == quantities[int(np.argmin(expected_objective))]
+    assert np.allclose(risk_averse["objective_costs"], expected_objective)
+    assert np.isclose(risk_averse["minimum_objective_value"], np.min(expected_objective))
+    assert risk_averse["q_star"] > expected_only["q_star"]
+
+
+def test_delivery_stress_has_exactly_five_levels():
+    levels = delivery_stress_levels(15.0)
+
+    assert levels.size == 5
+    assert np.all(np.diff(levels) > 0)
 
 
 def test_fallback_marks_reference_series_not_live():

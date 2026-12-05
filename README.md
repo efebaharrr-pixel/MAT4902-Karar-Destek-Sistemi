@@ -1,6 +1,6 @@
 # Alüminyum Tedarik Stokastik Karar Destek Sistemi
 
-MAT 4902 bitirme projesi için geliştirilmiş Türkçe Streamlit karar destek uygulaması. Uygulama, talep, enflasyon ve teslimat süresi belirsizliklerini tek ortak Monte Carlo senaryosunda değerlendirir; beklenen maliyeti minimize eden sipariş miktarı, VaR/CVaR riski, EOQ karşılaştırması ve teslimat gecikmesi stres analizi sunar.
+MAT 4902 bitirme projesi için geliştirilmiş Türkçe Streamlit karar destek uygulaması. Uygulama, talep, aylık fiyat değişim oranı (emtia enflasyonu) ve teslimat süresi belirsizliklerini tek ortak Monte Carlo senaryosunda değerlendirir; Mean–CVaR amaç fonksiyonuna göre sipariş miktarı, VaR/CVaR riski, EOQ karşılaştırması, tarihsel fiyat grafiği ve teslimat gecikmesi stres analizi sunar. Fiyatlar USD/ton cinsindedir; canlı kaynak Yahoo Finance `ALI=F` COMEX alüminyum vadeli serisi, yedek kaynak ise açıkça etiketlenmiş yerel referans serisidir.
 
 ## Hızlı Başlangıç
 
@@ -36,8 +36,8 @@ Bağlanan cihazlar `http://BILGISAYAR-IP-ADRESI:8502` adresini açar. Bu yöntem
 ## Nihai Modül Yapısı
 
 - `app.py`: Türkçe etkileşimli arayüz, form tabanlı senaryo kontrolleri, yönetici KPI'ları, risk grafikleri, stres analizi ve rapor indirme.
-- `simulation_engine.py`: Senaryo üretimi, Common Random Numbers, maliyet matrisi, EOQ karşılaştırması, VaR/CVaR.
-- `data_loader.py`: ALI=F veri yükleme ve açık biçimde etiketlenmiş yerel fallback seri.
+- `simulation_engine.py`: Senaryo üretimi, Common Random Numbers, dinamik Q arama uzayı, Mean–CVaR optimizasyonu, EOQ karşılaştırması, VaR/CVaR ve teslimat stres ölçümleri.
+- `data_loader.py`: USD/ton cinsinden ALI=F COMEX vadeli fiyatlarını yükleme ve açık biçimde etiketlenmiş yerel referans seri.
 - `test_project.py`: Hesap motoru tekrar üretilebilirlik ve veri kaynağı testleri.
 - `test_app.py`: Streamlit uygulamasının başlatma ve temel widget testleri.
 - `.streamlit/config.toml`: Tutarlı nihai renk ve panel temasını kalıcı olarak tanımlar.
@@ -49,16 +49,18 @@ TC(Q)=P_0(1+i)D+h\frac{Q}{2}+K\frac{D}{Q}+c_s\max(0,L_D-Q)
 $$
 
 $$
-Q^*=\arg\min_Q E[TC(Q)]
+J(Q)=(1-\alpha)E[TC(Q)]+\alpha CVaR_{95}(Q),\qquad Q^*=\arg\min_Q J(Q)
 $$
 
 - $D$: Normal dağılımlı aylık talep.
-- $i$: Normal veya Student-t dağılımlı aylık enflasyon şoku.
+- $i$: Normal veya Student-t dağılımlı aylık fiyat değişim oranı (emtia enflasyonu) şoku.
 - $L_D$: Teslimat süresine bağlı talep miktarı; teslimat günü/30 ile aylık talep ölçeklenir.
 - $K$: Sipariş başına sabit maliyet.
 - $h$: Birim elde tutma maliyeti.
 - $c_s$: Birim stoksuzluk cezası.
-- $P_0$: Güncel birim alüminyum fiyatı.
+- $P_0$: USD/ton cinsinden güncel birim alüminyum fiyatı (ALI=F COMEX vadeli / yerel referans seri).
+
+Riskten kaçınma katsayısı $\alpha\in[0,1]$ için $\alpha=0$ saf beklenen maliyet minimizasyonudur; $\alpha>0$ olduğunda %95 CVaR doğrudan amaç fonksiyonuna girer.
 
 Tekrarlanabilirlik için rastgelelik tohumu `42` kullanılır. Stres analizi, aday miktarlar ve ortak uniform örnekleri sabit tutarak yalnızca ortalama teslimat süresini değiştirir.
 
@@ -70,7 +72,7 @@ Tekrarlanabilirlik için rastgelelik tohumu `42` kullanılır. Stres analizi, ad
 
 ## Veri Kaynakları ve Sınırlar
 
-Yahoo Finance ALI=F verisi edinilebildiğinde aylık kapanış serisi kullanılır. Başarısız erişimde yerel yaklaşık seri devreye girer; bu seri LME veya TÜİK verisi değildir ve resmi piyasa fiyatı yerine geçmez. Nihai akademik raporda bu ayrım açıkça belirtilmelidir.
+Yahoo Finance ALI=F COMEX alüminyum vadeli verisi edinilebildiğinde aylık kapanış serisi USD/ton cinsinden kullanılır. Başarısız erişimde yerel yaklaşık USD/ton referans serisi devreye girer; bu seri ALI=F, LME veya TÜİK verisi değildir ve resmi piyasa fiyatı yerine geçmez. Arayüz tarihsel seriyi ortalama fiyat çizgisi ve kullanılan kaynak bilgisiyle gösterir. Nihai akademik raporda bu ayrım açıkça belirtilmelidir.
 
 ## Kalite Kontrolleri
 

@@ -45,7 +45,7 @@ def _fallback_data(reason: str) -> dict[str, Any]:
     return _summarize_history(
         prices,
         "Yerel referans veri seti",
-        f"Canlı piyasa verisi alınamadı ({reason}). Yaklaşık tarihsel referans seri kullanılıyor; değerleri resmi fiyat olarak değerlendirmeyin.",
+        f"Canlı piyasa verisi alınamadı ({reason}). Yaklaşık tarihsel USD/ton referans serisi kullanılıyor; ALI=F/COMEX vadeli fiyatının veya resmi LME/TÜİK fiyatının yerine geçmez.",
     )
 
 
@@ -65,6 +65,10 @@ def load_aluminum_market_data(period: str = "5y") -> dict[str, Any]:
         prices = history["Close"].dropna()
         if len(prices) < 3 or (prices <= 0).any():
             raise ValueError("Canlı fiyat serisi yetersiz veya geçersiz.")
-        return _summarize_history(prices, "Yahoo Finance (ALI=F)", "Canlı ALI=F verisi kullanılıyor.")
+        return _summarize_history(
+            prices,
+            "Yahoo Finance (ALI=F, COMEX alüminyum vadeli)",
+            "Canlı ALI=F COMEX alüminyum vadeli fiyatı (USD/ton) kullanılıyor.",
+        )
     except Exception as exc:  # Ağ, sağlayıcı ve sembol hatalarında uygulama çalışmaya devam eder.
         return _fallback_data(f"{type(exc).__name__}: {exc}")

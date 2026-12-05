@@ -11,6 +11,46 @@ DEFAULT_SEED = 42
 STUDENT_T_DF = 5
 
 
+def build_quantity_grid(
+    mean_demand: float,
+    mean_lead_days: float,
+    fixed_order_cost: float,
+    holding_cost: float,
+) -> np.ndarray:
+    """Parametrelere göre yaklaşık 80-120 aday içeren pozitif Q ızgarası kurar."""
+    parameters = (mean_demand, mean_lead_days, fixed_order_cost, holding_cost)
+    if not all(np.isfinite(value) for value in parameters):
+        raise ValueError("Q arama parametreleri sonlu sayılar olmalıdır.")
+    if mean_demand < 0 or mean_lead_days <= 0 or fixed_order_cost < 0 or holding_cost <= 0:
+        raise ValueError("Q arama parametreleri geçersiz.")
+
+    eoq = np.sqrt(2.0 * fixed_order_cost * mean_demand / holding_cost)
+    required_max = max(2000.0, 2.5 * eoq, 2.5 * mean_demand * (mean_lead_days / 30.0))
+    raw_step = required_max / 100.0
+    step_scale = 10.0 ** np.floor(np.log10(raw_step))
+    rounding_step = np.ceil(raw_step / step_scale) * step_scale
+    q_max = np.ceil(required_max / rounding_step) * rounding_step
+    split = q_max * 0.25
+    lower_quantities = np.geomspace(1.0, split, 50)
+    upper_quantities = np.linspace(split, q_max, 51)
+    return np.unique(np.concatenate((lower_quantities, upper_quantities)))
+
+
+def delivery_stress_levels(mean_lead_days: float) -> np.ndarray:
+    """Geçerli ortalama teslimat süresinin çevresinde beş sade stres seviyesi verir."""
+    if not np.isfinite(mean_lead_days) or mean_lead_days <= 0:
+        raise ValueError("Ortalama teslimat süresi pozitif ve sonlu olmalıdır.")
+    span = max(4.0, mean_lead_days * 0.5)
+    return np.linspace(max(1.0, mean_lead_days - span), mean_lead_days + span, 5)
+
+
+def _cvar_95_by_quantity(cost_matrix: np.ndarray) -> np.ndarray:
+    tail_count = max(1, int(np.ceil(0.05 * cost_matrix.shape[0])))
+    tail_start = cost_matrix.shape[0] - tail_count
+    worst_costs = np.partition(cost_matrix, tail_start, axis=0)[tail_start:, :]
+    return worst_costs.mean(axis=0)
+
+
 def _poisson_from_uniforms(uniforms: np.ndarray, mean: float) -> np.ndarray:
     """Ortak uniform örneklerini Poisson ters-CDF dönüşümüyle sayımlara çevirir."""
     max_count = max(30, int(np.ceil(mean + 12.0 * np.sqrt(mean) + 10.0)))
@@ -123,8 +163,11 @@ def optimize_order_quantity(
     holding_cost: float,
     fixed_order_cost: float,
     stockout_penalty: float,
+    risk_aversion: float = 0.0,
 ) -> dict[str, Any]:
-    """Beklenen maliyet minimizasyonu, EOQ karşılaştırması ve VaR/CVaR."""
+    """Mean-CVaR optimizasyonu, EOQ karşılaştırması ve VaR/CVaR ölçütleri."""
+    if not np.isfinite(risk_aversion) or not 0.0 <= risk_aversion <= 1.0:
+        raise ValueError("Riskten kaçınma katsayısı [0, 1] aralığında olmalıdır.")
     expected_costs, cost_matrix = evaluate_order_quantities(
         quantities,
         scenarios,
@@ -135,7 +178,9 @@ def optimize_order_quantity(
         fixed_order_cost,
         stockout_penalty,
     )
-    optimum_index = int(np.argmin(expected_costs))
+    cvar_costs = _cvar_95_by_quantity(cost_matrix)
+    objective_costs = (1.0 - risk_aversion) * expected_costs + risk_aversion * cvar_costs
+    optimum_index = int(np.argmin(objective_costs))
     q_star = float(np.asarray(quantities, dtype=float)[optimum_index])
     optimum_costs = cost_matrix[:, optimum_index]
 
@@ -153,19 +198,76 @@ def optimize_order_quantity(
     eoq_expected_cost = float(eoq_cost_matrix[:, 0].mean())
 
     var_95 = float(np.quantile(optimum_costs, 0.95))
-    tail_count = max(1, int(np.ceil(0.05 * optimum_costs.size)))
-    worst_costs = np.partition(optimum_costs, optimum_costs.size - tail_count)[-tail_count:]
-    cvar_95 = float(worst_costs.mean())
+    cvar_95 = float(cvar_costs[optimum_index])
     return {
         "q_star": q_star,
         "minimum_expected_cost": float(expected_costs[optimum_index]),
+        "minimum_objective_value": float(objective_costs[optimum_index]),
         "expected_costs": expected_costs,
+        "cvar_costs": cvar_costs,
+        "objective_costs": objective_costs,
         "cost_matrix": cost_matrix,
         "optimum_costs": optimum_costs,
         "eoq": eoq,
         "eoq_expected_cost": eoq_expected_cost,
         "var_95": var_95,
         "cvar_95": cvar_95,
+    }
+
+
+def delivery_stress_analysis(
+    quantities: np.ndarray,
+    scenarios: dict[str, np.ndarray],
+    base_price: float,
+    mean_lead_days: np.ndarray,
+    mean_inflation: float,
+    sigma_inflation: float,
+    holding_cost: float,
+    fixed_order_cost: float,
+    stockout_penalty: float,
+    risk_aversion: float = 0.0,
+) -> dict[str, np.ndarray]:
+    """Her teslimat seviyesi için beklenen maliyet ve optimum nokta riskini hesaplar."""
+    lead_means = np.asarray(mean_lead_days, dtype=float).reshape(-1)
+    if lead_means.size == 0 or np.any(~np.isfinite(lead_means)) or np.any(lead_means <= 0):
+        raise ValueError("Ortalama teslimat süreleri pozitif ve sonlu olmalıdır.")
+    if "lead_uniform" not in scenarios:
+        raise ValueError("Stres senaryolarında ortak uniform alanı eksik.")
+    if not 0.0 <= risk_aversion <= 1.0:
+        raise ValueError("Riskten kaçınma katsayısı [0, 1] aralığında olmalıdır.")
+
+    expected_by_level = []
+    q_stars = []
+    expected_at_optimum = []
+    cvar_at_optimum = []
+    for lead_mean in lead_means:
+        stress_scenarios = dict(scenarios)
+        stress_scenarios["lead_days"] = _poisson_from_uniforms(
+            np.asarray(scenarios["lead_uniform"], dtype=float), float(lead_mean)
+        )
+        expected_costs, cost_matrix = evaluate_order_quantities(
+            quantities,
+            stress_scenarios,
+            base_price,
+            mean_inflation,
+            sigma_inflation,
+            holding_cost,
+            fixed_order_cost,
+            stockout_penalty,
+        )
+        cvar_costs = _cvar_95_by_quantity(cost_matrix)
+        objective_costs = (1.0 - risk_aversion) * expected_costs + risk_aversion * cvar_costs
+        optimum_index = int(np.argmin(objective_costs))
+        expected_by_level.append(expected_costs)
+        q_stars.append(float(np.asarray(quantities, dtype=float)[optimum_index]))
+        expected_at_optimum.append(float(expected_costs[optimum_index]))
+        cvar_at_optimum.append(float(cvar_costs[optimum_index]))
+
+    return {
+        "expected_costs": np.asarray(expected_by_level),
+        "q_stars": np.asarray(q_stars),
+        "expected_at_optimum": np.asarray(expected_at_optimum),
+        "cvar_at_optimum": np.asarray(cvar_at_optimum),
     }
 
 
