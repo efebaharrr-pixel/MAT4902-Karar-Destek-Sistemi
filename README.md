@@ -1,4 +1,4 @@
-Canlı demo: [Alüminyum Tedarik DSS](https://e6dagy7dyqxh6wpbxmh4tb.streamlit.app/)
+Canlı demo: [Alüminyum Tedarik DSS](https://mat4902-aluminyum-dss.streamlit.app/)
 
 # MAT 4902 | Alüminyum Tedarik Stokastik Karar Destek Sistemi
 

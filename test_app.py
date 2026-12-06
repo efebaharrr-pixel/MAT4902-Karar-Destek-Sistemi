@@ -63,6 +63,37 @@ def test_scenario_presets_update_widgets_and_allow_manual_changes():
     assert not app.exception
 
 
+def test_crisis_to_base_preset_resets_base_parameters():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    app.selectbox(key="scenario_preset").select("Kriz / Kalın Kuyruk Senaryosu").run()
+    app.selectbox(key="scenario_preset").select("Baz Piyasa Senaryosu").run()
+
+    assert app.session_state["mean_lead"] == 15
+    assert app.session_state["demand_sigma"] == 100
+    assert app.session_state["inflation_distribution"] == "Normal Dağılım"
+    assert app.session_state["risk_aversion"] == 0.0
+    assert app.session_state["data_mode"] == "Piyasa/Referans Verisi"
+    assert app.session_state["mean_demand"] == 500
+    assert app.session_state["fixed_cost"] == 2500
+    assert app.session_state["holding_cost"] == 50
+    assert app.session_state["stockout_penalty"] == 500
+    assert app.session_state["scenario_count"] == 10000
+    assert not app.exception
+
+
+def test_crisis_to_risk_averse_preset_resets_crisis_parameters():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    app.selectbox(key="scenario_preset").select("Kriz / Kalın Kuyruk Senaryosu").run()
+    app.selectbox(key="scenario_preset").select("Riskten Kaçınan Yönetim").run()
+
+    assert app.session_state["mean_lead"] == 15
+    assert app.session_state["demand_sigma"] == 100
+    assert app.session_state["inflation_distribution"] == "Normal Dağılım"
+    assert app.session_state["risk_aversion"] == 0.50
+    assert app.session_state["data_mode"] == "Piyasa/Referans Verisi"
+    assert not app.exception
+
+
 def test_app_runs_after_form_submission():
     app = AppTest.from_file("app.py", default_timeout=30).run()
     app.slider("mean_demand").set_value(600).run()

@@ -143,26 +143,19 @@ def _apply_scenario_preset(price: float, mean_return: float, volatility: float) 
     if preset == "Elle ayarla":
         return
 
+    for key, value in BASE_DEFAULTS.items():
+        st.session_state[key] = value
+
     if preset == "Baz Piyasa Senaryosu":
-        st.session_state["data_mode"] = "Piyasa/Referans Verisi"
-        st.session_state["base_price"], st.session_state["mean_inflation"], st.session_state["inflation_sigma"] = (
-            _market_defaults(price, mean_return, volatility)
-        )
-        st.session_state["inflation_distribution"] = "Normal Dağılım"
-        st.session_state["risk_aversion"] = 0.0
+        return
     elif preset == "Kriz / Kalın Kuyruk Senaryosu":
-        st.session_state["data_mode"] = "Piyasa/Referans Verisi"
-        st.session_state["base_price"], st.session_state["mean_inflation"], _ = _market_defaults(
-            price, mean_return, volatility
-        )
         st.session_state["inflation_sigma"] = min(0.5, max(0.2, volatility))
         st.session_state["demand_sigma"] = min(
             3000,
-            max(100, int(round(st.session_state["mean_demand"] * 0.25 / 25) * 25)),
+            max(100, int(round(BASE_DEFAULTS["mean_demand"] * 0.25 / 25) * 25)),
         )
         st.session_state["mean_lead"] = 45
         st.session_state["inflation_distribution"] = "Student-t Dağılımı"
-        st.session_state["risk_aversion"] = 0.0
     elif preset == "Riskten Kaçınan Yönetim":
         st.session_state["risk_aversion"] = 0.5
 
@@ -171,10 +164,23 @@ market = cached_market_data()
 market_price, market_return, market_volatility = _market_defaults(
     market["price"], market["mean_return"], market["volatility"]
 )
-st.session_state.setdefault("data_mode", "Piyasa/Referans Verisi")
-st.session_state.setdefault("base_price", market_price)
-st.session_state.setdefault("mean_inflation", market_return)
-st.session_state.setdefault("inflation_sigma", market_volatility)
+BASE_DEFAULTS = {
+    "data_mode": "Piyasa/Referans Verisi",
+    "base_price": market_price,
+    "mean_demand": 500,
+    "demand_sigma": 100,
+    "mean_inflation": market_return,
+    "inflation_sigma": market_volatility,
+    "fixed_cost": 2500,
+    "holding_cost": 50,
+    "mean_lead": 15,
+    "stockout_penalty": 500,
+    "risk_aversion": 0.0,
+    "inflation_distribution": "Normal Dağılım",
+    "scenario_count": 10000,
+}
+for key, value in BASE_DEFAULTS.items():
+    st.session_state.setdefault(key, value)
 st.session_state.setdefault("scenario_preset", "Elle ayarla")
 
 st.title("Alüminyum Tedarik | Stokastik Karar Destek Sistemi")
@@ -216,17 +222,17 @@ with st.sidebar:
     live_mode = data_mode == "Piyasa/Referans Verisi"
     with st.form("scenario_controls"):
         p0 = st.slider("Güncel birim fiyatı P₀ (USD/ton)", 500.0, 5000.0, step=25.0, key="base_price")
-        mu_d = st.slider("Aylık talep ortalaması μD (ton)", 50, 10000, 500, 50, key="mean_demand")
-        sigma_d = st.slider("Talep standart sapması σD (ton)", 0, 3000, 100, 25, key="demand_sigma")
+        mu_d = st.slider("Aylık talep ortalaması μD (ton)", 50, 10000, step=50, key="mean_demand")
+        sigma_d = st.slider("Talep standart sapması σD (ton)", 0, 3000, step=25, key="demand_sigma")
         mu_i = st.slider("Aylık fiyat değişim oranı (Emtia enflasyonu) μi", -0.20, 0.50, step=0.005, format="%.3f", key="mean_inflation")
         sigma_i = st.slider("Aylık fiyat değişim oynaklığı σi", 0.0, 0.50, step=0.005, format="%.3f", key="inflation_sigma")
-        fixed_cost = st.slider("Sabit sipariş maliyeti K (USD)", 0, 100000, 2500, 500, key="fixed_cost")
-        holding_cost = st.slider("Birim elde tutma maliyeti h (USD/ton)", 1, 1000, 50, 5, key="holding_cost")
-        mean_lead = st.slider("Ortalama teslimat süresi λL (gün)", 0, 90, 15, 1, key="mean_lead")
-        stockout_penalty = st.slider("Birim stoksuzluk cezası cs (USD/ton)", 0, 5000, 500, 50, key="stockout_penalty")
-        risk_aversion = st.slider("Riskten kaçınma katsayısı α", 0.0, 1.0, 0.0, 0.05, key="risk_aversion")
+        fixed_cost = st.slider("Sabit sipariş maliyeti K (USD)", 0, 100000, step=500, key="fixed_cost")
+        holding_cost = st.slider("Birim elde tutma maliyeti h (USD/ton)", 1, 1000, step=5, key="holding_cost")
+        mean_lead = st.slider("Ortalama teslimat süresi λL (gün)", 0, 90, step=1, key="mean_lead")
+        stockout_penalty = st.slider("Birim stoksuzluk cezası cs (USD/ton)", 0, 5000, step=50, key="stockout_penalty")
+        risk_aversion = st.slider("Riskten kaçınma katsayısı α", 0.0, 1.0, step=0.05, key="risk_aversion")
         distribution = st.selectbox("Enflasyon dağılımı", ["Normal Dağılım", "Student-t Dağılımı"], key="inflation_distribution")
-        n_scenarios = st.slider("Simülasyon sayısı N", 1000, 50000, 10000, 1000, key="scenario_count")
+        n_scenarios = st.slider("Simülasyon sayısı N", 1000, 50000, step=1000, key="scenario_count")
         st.form_submit_button("Analizi çalıştır", icon=":material/play_arrow:", width="stretch")
 
 quantities = build_quantity_grid(float(mu_d), float(mean_lead), float(fixed_cost), float(holding_cost))
