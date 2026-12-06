@@ -19,6 +19,16 @@ from simulation_engine import (
 )
 
 
+CHART_COLORS = {
+    "primary": "#176B67",
+    "risk": "#C0392B",
+    "warning": "#D28A24",
+    "blue": "#476A91",
+    "muted": "#758A86",
+}
+PLOTLY_LAYOUT = {"template": "plotly_white", "separators": ",."}
+
+
 st.set_page_config(
     page_title="Alüminyum Tedarik DSS",
     page_icon=":material/analytics:",
@@ -128,6 +138,35 @@ def _reset_market_data(price: float, mean_return: float, volatility: float) -> N
     )
 
 
+def _apply_scenario_preset(price: float, mean_return: float, volatility: float) -> None:
+    preset = st.session_state["scenario_preset"]
+    if preset == "Elle ayarla":
+        return
+
+    if preset == "Baz Piyasa Senaryosu":
+        st.session_state["data_mode"] = "Piyasa/Referans Verisi"
+        st.session_state["base_price"], st.session_state["mean_inflation"], st.session_state["inflation_sigma"] = (
+            _market_defaults(price, mean_return, volatility)
+        )
+        st.session_state["inflation_distribution"] = "Normal Dağılım"
+        st.session_state["risk_aversion"] = 0.0
+    elif preset == "Kriz / Kalın Kuyruk Senaryosu":
+        st.session_state["data_mode"] = "Piyasa/Referans Verisi"
+        st.session_state["base_price"], st.session_state["mean_inflation"], _ = _market_defaults(
+            price, mean_return, volatility
+        )
+        st.session_state["inflation_sigma"] = min(0.5, max(0.2, volatility))
+        st.session_state["demand_sigma"] = min(
+            3000,
+            max(100, int(round(st.session_state["mean_demand"] * 0.25 / 25) * 25)),
+        )
+        st.session_state["mean_lead"] = 45
+        st.session_state["inflation_distribution"] = "Student-t Dağılımı"
+        st.session_state["risk_aversion"] = 0.0
+    elif preset == "Riskten Kaçınan Yönetim":
+        st.session_state["risk_aversion"] = 0.5
+
+
 market = cached_market_data()
 market_price, market_return, market_volatility = _market_defaults(
     market["price"], market["mean_return"], market["volatility"]
@@ -136,6 +175,7 @@ st.session_state.setdefault("data_mode", "Piyasa/Referans Verisi")
 st.session_state.setdefault("base_price", market_price)
 st.session_state.setdefault("mean_inflation", market_return)
 st.session_state.setdefault("inflation_sigma", market_volatility)
+st.session_state.setdefault("scenario_preset", "Elle ayarla")
 
 st.title("Alüminyum Tedarik | Stokastik Karar Destek Sistemi")
 st.caption("MAT 4902 · Belirsizlik altında sipariş miktarı ve kuyruk riski analizi")
@@ -146,6 +186,19 @@ else:
 
 with st.sidebar:
     st.header("Senaryo Kontrolleri")
+    st.selectbox(
+        "Hazır senaryo",
+        [
+            "Elle ayarla",
+            "Baz Piyasa Senaryosu",
+            "Kriz / Kalın Kuyruk Senaryosu",
+            "Riskten Kaçınan Yönetim",
+        ],
+        key="scenario_preset",
+        on_change=_apply_scenario_preset,
+        args=(market["price"], market["mean_return"], market["volatility"]),
+        help="Seçim, ilgili kaydırıcıları anında günceller; parametreleri daha sonra elle değiştirebilirsiniz.",
+    )
     data_mode = st.selectbox(
         "Veri modu",
         ["Piyasa/Referans Verisi", "Özel Senaryo Girişi"],
@@ -200,6 +253,7 @@ result = cached_optimization(
 
 cost_gap = result["eoq_expected_cost"] - result["minimum_expected_cost"]
 cost_gap_pct = 100.0 * cost_gap / result["eoq_expected_cost"] if result["eoq_expected_cost"] else 0.0
+risk_premium = result["minimum_objective_value"] - result["minimum_expected_cost"]
 if cost_gap >= 0:
     cost_gap_delta = f"{cost_gap_pct:+.1f}% tasarruf"
     cost_gap_delta_color = "normal"
@@ -229,33 +283,37 @@ left, right = st.columns((1.15, 1))
 with left:
     cost_figure = go.Figure()
     cost_figure.add_trace(
-        go.Scatter(x=quantities, y=result["expected_costs"], mode="lines", name="Beklenen toplam maliyet", line={"color": "#176B67", "width": 3})
+        go.Scatter(x=quantities, y=result["expected_costs"], mode="lines", name="Beklenen toplam maliyet", line={"color": CHART_COLORS["primary"], "width": 3})
     )
     if risk_aversion > 0.0:
         cost_figure.add_trace(
-            go.Scatter(x=quantities, y=result["objective_costs"], mode="lines", name="Amaç fonksiyonu J(Q)", line={"color": "#C0392B", "width": 2, "dash": "dot"})
+            go.Scatter(x=quantities, y=result["objective_costs"], mode="lines", name="Amaç fonksiyonu J(Q)", line={"color": CHART_COLORS["risk"], "width": 2, "dash": "dot"})
         )
     cost_figure.add_trace(
         go.Scatter(
             x=[result["q_star"]], y=[result["minimum_objective_value"]], mode="markers", name="Optimum Q*",
-            marker={"color": "#C0392B", "size": 14, "symbol": "star"},
+            marker={"color": CHART_COLORS["risk"], "size": 14, "symbol": "star"},
         )
     )
-    cost_figure.add_vline(x=result["eoq"], line_dash="dash", line_color="#D28A24", annotation_text="Klasik EOQ")
+    cost_figure.add_vline(x=result["eoq"], line_dash="dash", line_color=CHART_COLORS["warning"], annotation_text="Klasik EOQ")
     cost_figure.update_layout(
+        **PLOTLY_LAYOUT,
         title="Beklenen maliyet ve Mean–CVaR amaç fonksiyonu", xaxis_title="Sipariş miktarı Q (ton)",
-        yaxis_title="Maliyet / amaç fonksiyonu (USD)", template="plotly_white", height=430,
-        legend={"orientation": "h", "y": 1.12}, margin={"t": 75, "l": 20, "r": 20, "b": 20},
+        yaxis_title="Maliyet / amaç fonksiyonu (USD)", height=430,
+        legend={"orientation": "h", "y": 1.12, "x": 0, "xanchor": "left", "font": {"size": 10}},
+        margin={"t": 95, "l": 20, "r": 20, "b": 35},
     )
+    cost_figure.update_xaxes(tickformat=",.0f", automargin=True)
+    cost_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
     st.plotly_chart(cost_figure, width="stretch", alt="Sipariş miktarına göre beklenen toplam maliyet eğrisi")
 
 with right:
     risk_figure = go.Figure()
-    risk_figure.add_trace(go.Histogram(x=result["optimum_costs"], nbinsx=45, name="Senaryo maliyetleri", marker_color="#4E8C87", opacity=0.82))
+    risk_figure.add_trace(go.Histogram(x=result["optimum_costs"], nbinsx=45, name="Senaryo maliyetleri", marker_color=CHART_COLORS["primary"], opacity=0.82))
     for value, label, color, position, yshift in [
-        (result["minimum_expected_cost"], "Ortalama", "#176B67", "top left", 0),
-        (result["var_95"], "VaR %95", "#D28A24", "top left", -24),
-        (result["cvar_95"], "CVaR %95", "#C0392B", "top right", 0),
+        (result["minimum_expected_cost"], "Ortalama", CHART_COLORS["primary"], "top left", 0),
+        (result["var_95"], "VaR %95", CHART_COLORS["warning"], "top left", -24),
+        (result["cvar_95"], "CVaR %95", CHART_COLORS["risk"], "top right", 0),
     ]:
         risk_figure.add_vline(
             x=value,
@@ -266,10 +324,13 @@ with right:
             annotation={"yshift": yshift},
         )
     risk_figure.update_layout(
+        **PLOTLY_LAYOUT,
         title="Q* noktasındaki toplam maliyet riski", xaxis_title="Toplam maliyet (USD)",
-        yaxis_title="Senaryo sayısı", template="plotly_white", height=430,
+        yaxis_title="Senaryo sayısı", height=430,
         showlegend=False, margin={"t": 100, "l": 20, "r": 20, "b": 20},
     )
+    risk_figure.update_xaxes(tickprefix="$", tickformat=",.0f", automargin=True)
+    risk_figure.update_yaxes(tickformat=",.0f", automargin=True)
     st.plotly_chart(risk_figure, width="stretch", alt="Optimum sipariş miktarı için toplam maliyet dağılımı")
 
 st.subheader("Stres Testi | Teslimat Gecikmesi")
@@ -292,35 +353,42 @@ for index, mean_value in enumerate(stress_means):
     stress_figure.add_trace(
         go.Scatter(
             x=quantities, y=stress_costs[index], mode="lines",
-            name=f"λL={mean_value:.0f} gün · Q*={stress_result['q_stars'][index]:.0f} ton",
+            name=f"λL={mean_value:.0f} gün",
+            line={"color": list(CHART_COLORS.values())[index], "width": 2.5},
         )
     )
 stress_figure.update_layout(
+    **PLOTLY_LAYOUT,
     title="Ortalama teslimat süresi arttıkça optimal sipariş miktarı",
     xaxis_title="Sipariş miktarı Q (ton)", yaxis_title="Beklenen toplam maliyet (USD)",
-    template="plotly_white", height=430, legend={"orientation": "h", "y": -0.25},
-    margin={"t": 65, "l": 20, "r": 20, "b": 110},
+    height=430,
+    legend={"orientation": "h", "y": -0.28, "x": 0, "xanchor": "left", "font": {"size": 10}},
+    margin={"t": 65, "l": 25, "r": 20, "b": 75},
 )
+stress_figure.update_xaxes(tickformat=",.0f", automargin=True)
+stress_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
 st.plotly_chart(stress_figure, width="stretch", alt="Teslimat gecikmesi stres seviyelerine göre maliyet eğrileri")
 st.caption("Teslimat süreleri her stres düzeyinde Poisson dağılımından ortak uniform örneklerle üretilir (Common Random Numbers).")
 
 stress_metric_figure = make_subplots(specs=[[{"secondary_y": True}]])
 stress_metric_figure.add_trace(
-    go.Scatter(x=stress_means, y=stress_result["q_stars"], mode="lines+markers", name="Optimum Q*", line={"color": "#176B67", "width": 3}),
+    go.Scatter(x=stress_means, y=stress_result["q_stars"], mode="lines+markers", name="Optimum Q*", line={"color": CHART_COLORS["primary"], "width": 3}),
     secondary_y=False,
 )
 stress_metric_figure.add_trace(
-    go.Scatter(x=stress_means, y=stress_result["cvar_at_optimum"], mode="lines+markers", name="CVaR %95", line={"color": "#C0392B", "width": 3}),
+    go.Scatter(x=stress_means, y=stress_result["cvar_at_optimum"], mode="lines+markers", name="CVaR %95", line={"color": CHART_COLORS["risk"], "width": 3}),
     secondary_y=True,
 )
 stress_metric_figure.update_layout(
+    **PLOTLY_LAYOUT,
     title="Teslimat süresi arttıkça optimum miktar ve kuyruk riski",
-    template="plotly_white", height=390, legend={"orientation": "h", "y": 1.12},
-    margin={"t": 75, "l": 20, "r": 20, "b": 20},
+    height=390, legend={"orientation": "h", "y": 1.12, "x": 0, "xanchor": "left", "font": {"size": 10}},
+    margin={"t": 95, "l": 25, "r": 25, "b": 35},
 )
 stress_metric_figure.update_xaxes(title_text="Ortalama teslimat süresi λL (gün)")
-stress_metric_figure.update_yaxes(title_text="Optimum Q* (ton)", secondary_y=False)
-stress_metric_figure.update_yaxes(title_text="CVaR (%95, USD)", secondary_y=True)
+stress_metric_figure.update_xaxes(tickformat=",.0f", automargin=True)
+stress_metric_figure.update_yaxes(title_text="Optimum Q* (ton)", tickformat=",.0f", automargin=True, secondary_y=False)
+stress_metric_figure.update_yaxes(title_text="CVaR (%95, USD)", tickprefix="$", tickformat=",.0f", automargin=True, secondary_y=True)
 st.plotly_chart(stress_metric_figure, width="stretch", alt="Teslimat süresine göre optimum sipariş ve CVaR")
 
 stress_summary = pd.DataFrame(
@@ -346,11 +414,8 @@ summary = pd.DataFrame(
             "EOQ beklenen maliyet (USD)": result["eoq_expected_cost"],
             "EOQ'ya göre maliyet farkı (USD)": cost_gap,
             "EOQ'ya göre tasarruf (%)": cost_gap_pct,
+            "Risk primi (J(Q*) - E[TC(Q*)], USD)": risk_premium,
             "Veri kaynağı": market["source"] if live_mode else "Özel senaryo",
-            "Dağılım": distribution,
-            "Riskten kaçınma α": risk_aversion,
-            "Senaryo sayısı": n_scenarios,
-            "Rastgelelik tohumu": DEFAULT_SEED,
         }
     ]
 )
@@ -362,16 +427,17 @@ parameters = pd.DataFrame(
         "σD (ton)": sigma_d,
         "μi": mu_i,
         "σi": sigma_i,
-        "α": risk_aversion,
+        "Riskten kaçınma α": risk_aversion,
         "K (USD)": fixed_cost,
         "h (USD/ton)": holding_cost,
         "λL (gün)": mean_lead,
         "cs (USD/ton)": stockout_penalty,
         "Dağılım": distribution,
-        "N": n_scenarios,
-        "Seed": DEFAULT_SEED,
+        "Senaryo sayısı": n_scenarios,
+        "Rastgelelik tohumu": DEFAULT_SEED,
     }]
 )
+summary = pd.concat([summary, parameters], axis=1)
 
 st.subheader("Dışa Aktarım")
 download_columns = st.columns(2)
@@ -389,6 +455,7 @@ report_text += f"Minimum amaç fonksiyonu J(Q): {result['minimum_objective_value
 report_text += f"VaR (%95): {result['var_95']:,.2f} USD\nCVaR (%95): {result['cvar_95']:,.2f} USD\n"
 report_text += f"Klasik EOQ: {result['eoq']:,.2f} ton\nEOQ beklenen maliyeti: {result['eoq_expected_cost']:,.2f} USD\n"
 report_text += f"EOQ'ya göre maliyet farkı: {cost_gap:,.2f} USD ({cost_gap_pct:+.2f}%)\n\n"
+report_text += f"Risk primi (J(Q*) - E[TC(Q*)]): {risk_premium:,.2f} USD\n\n"
 report_text += "PARAMETRELER\n" + parameters.to_string(index=False) + "\n\n"
 report_text += f"Veri durumu: {market['message'] if live_mode else 'Özel senaryo parametreleri kullanıldı.'}\n"
 download_columns[1].download_button(
@@ -423,17 +490,19 @@ with st.expander("Tarihsel alüminyum fiyatları"):
     average_price = float(history["Fiyat (USD/ton)"].mean())
     history_figure = go.Figure()
     history_figure.add_trace(
-        go.Scatter(x=history["Tarih"], y=history["Fiyat (USD/ton)"], mode="lines+markers", name="Aylık fiyat", line={"color": "#176B67", "width": 2})
+        go.Scatter(x=history["Tarih"], y=history["Fiyat (USD/ton)"], mode="lines+markers", name="Aylık fiyat", line={"color": CHART_COLORS["primary"], "width": 2})
     )
     history_figure.add_hline(
         y=average_price,
         line_dash="dash",
-        line_color="#C0392B",
+        line_color=CHART_COLORS["warning"],
         annotation_text=f"Ortalama ${average_price:,.0f}/ton",
     )
     history_figure.update_layout(
+        **PLOTLY_LAYOUT,
         title=f"Tarihsel alüminyum fiyatı (USD/ton)<br><sup>Veri kaynağı: {market['source']}</sup>",
-        xaxis_title="Tarih", yaxis_title="Fiyat (USD/ton)", template="plotly_white", height=420,
-        margin={"t": 85, "l": 20, "r": 20, "b": 20},
+        xaxis_title="Tarih", yaxis_title="Fiyat (USD/ton)", height=420, showlegend=False,
+        margin={"t": 85, "l": 25, "r": 20, "b": 35},
     )
+    history_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
     st.plotly_chart(history_figure, width="stretch", alt="ALI=F veya yerel referans serisinin tarihsel USD/ton fiyatı")

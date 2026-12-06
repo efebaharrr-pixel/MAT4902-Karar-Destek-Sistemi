@@ -6,3 +6,4 @@ secondaryBackgroundColor = "#EAF1EF"
 textColor = "#18312F"
 baseRadius = "0.4rem"
 showWidgetBorder = true
+chartCategoricalColors = ["#176B67", "#D28A24", "#C0392B", "#476A91", "#758A86"]

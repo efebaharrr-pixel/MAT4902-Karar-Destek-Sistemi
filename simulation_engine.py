@@ -21,7 +21,7 @@ def build_quantity_grid(
     parameters = (mean_demand, mean_lead_days, fixed_order_cost, holding_cost)
     if not all(np.isfinite(value) for value in parameters):
         raise ValueError("Q arama parametreleri sonlu sayılar olmalıdır.")
-    if mean_demand < 0 or mean_lead_days <= 0 or fixed_order_cost < 0 or holding_cost <= 0:
+    if mean_demand < 0 or mean_lead_days < 0 or fixed_order_cost < 0 or holding_cost <= 0:
         raise ValueError("Q arama parametreleri geçersiz.")
 
     eoq = np.sqrt(2.0 * fixed_order_cost * mean_demand / holding_cost)
@@ -40,10 +40,10 @@ def build_quantity_grid(
 
 def delivery_stress_levels(mean_lead_days: float) -> np.ndarray:
     """Geçerli ortalama teslimat süresinin çevresinde beş sade stres seviyesi verir."""
-    if not np.isfinite(mean_lead_days) or mean_lead_days <= 0:
-        raise ValueError("Ortalama teslimat süresi pozitif ve sonlu olmalıdır.")
+    if not np.isfinite(mean_lead_days) or mean_lead_days < 0:
+        raise ValueError("Ortalama teslimat süresi negatif olmayan ve sonlu olmalıdır.")
     span = max(4.0, mean_lead_days * 0.5)
-    return np.linspace(max(1.0, mean_lead_days - span), mean_lead_days + span, 5)
+    return np.linspace(max(0.0, mean_lead_days - span), mean_lead_days + span, 5)
 
 
 def _cvar_95_by_quantity(cost_matrix: np.ndarray) -> np.ndarray:
@@ -79,7 +79,7 @@ def generate_scenarios(
         raise ValueError("Senaryo sayısı en az 1 tam sayı olmalıdır.")
     if not all(np.isfinite(value) for value in (mu_demand, sigma_demand, sigma_inflation, mean_lead_days)):
         raise ValueError("Talep, oynaklık ve teslimat parametreleri sonlu sayılar olmalıdır.")
-    if mu_demand < 0 or sigma_demand < 0 or sigma_inflation < 0 or mean_lead_days <= 0:
+    if mu_demand < 0 or sigma_demand < 0 or sigma_inflation < 0 or mean_lead_days < 0:
         raise ValueError("Talep, oynaklık ve teslimat parametreleri geçersiz.")
 
     rng = np.random.default_rng(seed)
@@ -230,8 +230,8 @@ def delivery_stress_analysis(
 ) -> dict[str, np.ndarray]:
     """Her teslimat seviyesi için beklenen maliyet ve optimum nokta riskini hesaplar."""
     lead_means = np.asarray(mean_lead_days, dtype=float).reshape(-1)
-    if lead_means.size == 0 or np.any(~np.isfinite(lead_means)) or np.any(lead_means <= 0):
-        raise ValueError("Ortalama teslimat süreleri pozitif ve sonlu olmalıdır.")
+    if lead_means.size == 0 or np.any(~np.isfinite(lead_means)) or np.any(lead_means < 0):
+        raise ValueError("Ortalama teslimat süreleri negatif olmayan ve sonlu olmalıdır.")
     if "lead_uniform" not in scenarios:
         raise ValueError("Stres senaryolarında ortak uniform alanı eksik.")
     if not 0.0 <= risk_aversion <= 1.0:

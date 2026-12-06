@@ -24,6 +24,14 @@ def test_scenarios_are_reproducible_and_valid():
     assert np.all(first["lead_days"] >= 0)
 
 
+def test_student_t_inflation_shock_has_unit_variance():
+    scenarios = generate_scenarios(
+        20000, 500, 100, 0.04, 15, distribution="Student-t Dağılımı", seed=42
+    )
+
+    assert np.isclose(np.var(scenarios["inflation_shock"]), 1.0, atol=0.06)
+
+
 def test_optimization_is_reproducible_and_q_is_in_grid():
     scenarios = generate_scenarios(1000, 500, 100, 0.04, 15, seed=42)
     quantities = build_quantity_grid(500.0, 15.0, 2500.0, 50.0)
@@ -69,6 +77,45 @@ def test_dynamic_quantity_grid_covers_high_demand_and_long_lead_optimum():
     assert quantities[-1] >= required_max
     assert result["q_star"] > 2000.0
     assert result["q_star"] < quantities[-1]
+
+
+def test_zero_volatility_zero_lead_and_full_cvar_are_finite():
+    mean_demand = 10000.0
+    scenarios = generate_scenarios(1000, mean_demand, 0, 0, 0, seed=42)
+    quantities = build_quantity_grid(mean_demand, 0, 0, 50)
+    stress_levels = delivery_stress_levels(0)
+    parameters = {
+        "base_price": 2500.0,
+        "mean_demand": mean_demand,
+        "mean_inflation": 0.0,
+        "sigma_inflation": 0.0,
+        "holding_cost": 50.0,
+        "fixed_order_cost": 0.0,
+        "stockout_penalty": 0.0,
+        "risk_aversion": 1.0,
+    }
+
+    result = optimize_order_quantity(quantities, scenarios, **parameters)
+    stress_result = delivery_stress_analysis(
+        quantities,
+        scenarios,
+        base_price=parameters["base_price"],
+        mean_lead_days=stress_levels,
+        mean_inflation=parameters["mean_inflation"],
+        sigma_inflation=parameters["sigma_inflation"],
+        holding_cost=parameters["holding_cost"],
+        fixed_order_cost=parameters["fixed_order_cost"],
+        stockout_penalty=parameters["stockout_penalty"],
+        risk_aversion=parameters["risk_aversion"],
+    )
+
+    assert np.all(scenarios["lead_days"] == 0)
+    assert np.array_equal(stress_levels, np.arange(5.0))
+    assert all(
+        np.all(np.isfinite(value)) if isinstance(value, np.ndarray) else np.isfinite(value)
+        for value in result.values()
+    )
+    assert all(np.all(np.isfinite(value)) for value in stress_result.values())
 
 
 def test_mean_cvar_objective_selects_and_reports_consistent_optimum():

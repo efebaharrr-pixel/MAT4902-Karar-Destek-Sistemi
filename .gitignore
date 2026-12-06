@@ -12,6 +12,7 @@ venv/
 
 # VS Code
 .vscode/
+.devcontainer/
 test-results/
 
 # Local operating-system files

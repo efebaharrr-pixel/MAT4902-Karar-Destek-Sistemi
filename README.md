@@ -1,98 +1,65 @@
-Canlı Demo: [Alüminyum Tedarik DSS](https://e6dagy7dyqxh6wpbxmh4tb.streamlit.app/)
+Canlı demo: [Alüminyum Tedarik DSS](https://e6dagy7dyqxh6wpbxmh4tb.streamlit.app/)
 
-# Alüminyum Tedarik Stokastik Karar Destek Sistemi
+# MAT 4902 | Alüminyum Tedarik Stokastik Karar Destek Sistemi
 
-MAT 4902 bitirme projesi için geliştirilmiş Türkçe Streamlit karar destek uygulaması. Uygulama, talep, aylık fiyat değişim oranı (emtia enflasyonu) ve teslimat süresi belirsizliklerini tek ortak Monte Carlo senaryosunda değerlendirir; Mean–CVaR amaç fonksiyonuna göre sipariş miktarı, VaR/CVaR riski, EOQ karşılaştırması, tarihsel fiyat grafiği ve teslimat gecikmesi stres analizi sunar. Fiyatlar USD/ton cinsindedir; canlı kaynak Yahoo Finance `ALI=F` COMEX alüminyum vadeli serisi, yedek kaynak ise açıkça etiketlenmiş yerel referans serisidir.
+Talep, fiyat değişimi ve stokastik teslimat süresi belirsizliği altında sipariş miktarını değerlendiren Türkçe bir Streamlit uygulaması. Sistem, beklenen maliyet ile %95 kuyruk riskini birlikte inceleyerek sipariş kararı, EOQ karşılaştırması ve teslimat stresi sonuçları üretir. Tüm parasal değerler USD/ton birim fiyatı üzerinden raporlanır.
 
-## Hızlı Başlangıç
+## Mimari
 
-Windows PowerShell terminalinde proje klasöründe çalıştırın:
+Proje dört mantıksal katmana ayrılır:
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502 --server.runOnSave true
-```
-
-Tarayıcı adresi: `http://127.0.0.1:8502`
-
-VS Code içinde ayrıca `Run and Debug` panelinden **Streamlit: app.py** profili kullanılabilir.
-
-## Başkalarıyla Paylaşma
-
-Bu Streamlit uygulamasını herkese açık bir web adresiyle paylaşmanın en uygun yolu Streamlit Community Cloud'dur:
-
-1. Projeyi GitHub'a yükleyin.
-2. Streamlit Community Cloud'da GitHub hesabınızla oturum açın.
-3. `Create app` ekranında repository olarak bu projeyi, branch olarak `main`'i ve ana dosya olarak `app.py` dosyasını seçin.
-4. Deploy düğmesine basın; servis size `https://...streamlit.app` biçiminde bir adres verecektir.
-5. Uygulamaya erişmek isteyenler sadece bu adresi açar; Python veya VS Code kurmasına gerek yoktur.
-
-Aynı ağdaki kullanıcılarla paylaşmak için bilgisayarda sunucuyu ağdaki tüm arayüzlere açın:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 0.0.0.0 --server.port 8502
-```
-
-Bağlanan cihazlar `http://BILGISAYAR-IP-ADRESI:8502` adresini açar. Bu yöntem sadece açık port 8502'e ağdan erişime izin veren ve bilgisayar açık olan paylaşım içindir.
-
-## Nihai Modül Yapısı
-
-- `app.py`: Türkçe etkileşimli arayüz, form tabanlı senaryo kontrolleri, yönetici KPI'ları, risk grafikleri, stres analizi ve rapor indirme.
-- `simulation_engine.py`: Senaryo üretimi, Common Random Numbers, dinamik Q arama uzayı, Mean–CVaR optimizasyonu, EOQ karşılaştırması, VaR/CVaR ve teslimat stres ölçümleri.
-- `data_loader.py`: USD/ton cinsinden ALI=F COMEX vadeli fiyatlarını yükleme ve açık biçimde etiketlenmiş yerel referans seri.
-- `test_project.py`: Hesap motoru tekrar üretilebilirlik ve veri kaynağı testleri.
-- `test_app.py`: Streamlit uygulamasının başlatma ve temel widget testleri.
-- `.streamlit/config.toml`: Tutarlı nihai renk ve panel temasını kalıcı olarak tanımlar.
+1. **Arayüz ve senaryo yönetimi:** `app.py` Streamlit kontrollerini, KPI'ları, grafik sunumunu ve rapor dışa aktarımını yürütür.
+2. **Piyasa verisi:** `data_loader.py`, Yahoo Finance `ALI=F` aylık verisini yükler; erişim veya veri doğrulama sorunu olduğunda açıklamalı yerel referans serisini döndürür. Arayüz yüklemeyi bir saat önbellekte tutar.
+3. **Stokastik hesap motoru:** `simulation_engine.py`, ortak senaryoları üretir; maliyet, Mean–CVaR optimumu, VaR/CVaR ve beş seviyeli teslimat stresini hesaplar.
+4. **Doğrulama ve yeniden üretilebilirlik:** `test_project.py` sayısal modeli, `test_app.py` arayüz ve kullanıcı akışlarını sınar. Sabit `seed=42` aynı girdilerle sonuçların tekrarlanmasını sağlar.
 
 ## Matematiksel Model
 
-$$
-TC(Q)=P_0(1+i)D+h\frac{Q}{2}+K\frac{D}{Q}+c_s\max(0,L_D-Q)
-$$
+Sipariş miktarı $Q$ için toplam maliyet:
 
 $$
-J(Q)=(1-\alpha)E[TC(Q)]+\alpha CVaR_{95}(Q),\qquad Q^*=\arg\min_Q J(Q)
+TC(Q)=P_0(1+i)D+h\frac{Q}{2}+K\frac{D}{Q}+c_s\max(0,L_D-Q),
+\qquad L_D=D\frac{L}{30}.
 $$
 
-- $D$: Normal dağılımlı aylık talep.
-- $i$: Normal veya Student-t dağılımlı aylık fiyat değişim oranı (emtia enflasyonu) şoku.
-- $L_D$: Teslimat süresine bağlı talep miktarı; teslimat günü/30 ile aylık talep ölçeklenir.
-- $K$: Sipariş başına sabit maliyet.
-- $h$: Birim elde tutma maliyeti.
-- $c_s$: Birim stoksuzluk cezası.
-- $P_0$: USD/ton cinsinden güncel birim alüminyum fiyatı (ALI=F COMEX vadeli / yerel referans seri).
+Talep $D$ normal, teslimat süresi $L$ Poisson dağılımlıdır. Fiyat değişim şoku normal veya varyansı 1'e ölçeklenmiş Student-t($df=5$) seçilebilir. Aday siparişler aynı seed'li Common Random Numbers senaryolarını kullanır. Karar ölçütü:
 
-Riskten kaçınma katsayısı $\alpha\in[0,1]$ için $\alpha=0$ saf beklenen maliyet minimizasyonudur; $\alpha>0$ olduğunda %95 CVaR doğrudan amaç fonksiyonuna girer.
+$$
+J(Q)=(1-\alpha)E[TC(Q)]+\alpha\,CVaR_{95}(Q),
+\qquad Q^*=\arg\min_Q J(Q),\quad 0\leq\alpha\leq1.
+$$
 
-Tekrarlanabilirlik için rastgelelik tohumu `42` kullanılır. Stres analizi, aday miktarlar ve ortak uniform örnekleri sabit tutarak yalnızca ortalama teslimat süresini değiştirir.
+$\alpha=0$ beklenen maliyet minimizasyonu, $\alpha>0$ ise kuyruk riskine ağırlık veren Mean–CVaR yönetimidir. VaR %95 maliyet dağılımının %95 kantili; CVaR %95 en kötü %5 senaryonun ortalamasıdır.
 
-## Risk Ölçütleri
+## Hazır Senaryolar
 
-- **VaR %95:** Optimum siparişin toplam maliyet dağılımının %95 kantili.
-- **CVaR %95:** VaR'ın üzerindeki en kötü senaryoların ortalaması.
-- **EOQ karşılaştırması:** Klasik EOQ'yı stokastik enflasyon, teslimat ve stoksuzluk etkileriyle elde edilen sonuçla karşılaştırır.
+- **Baz Piyasa Senaryosu:** Güncel piyasa/referans girdileri, normal dağılım ve $\alpha=0$.
+- **Kriz / Kalın Kuyruk Senaryosu:** Student-t fiyat şoku, artırılmış oynaklık ve 45 günlük teslimat süresi.
+- **Riskten Kaçınan Yönetim:** $\alpha=0.50$ ile Mean–CVaR optimizasyonu.
 
-## Veri Kaynakları ve Sınırlar
+Bir senaryoyu seçtikten sonra tüm model parametreleri elle değiştirilebilir. Canlı veri erişilemezse uygulama açıkça etiketlenmiş yaklaşık yerel seriyle çalışır; bu seri resmi LME/TÜİK fiyatı değildir.
 
-Yahoo Finance ALI=F COMEX alüminyum vadeli verisi edinilebildiğinde aylık kapanış serisi USD/ton cinsinden kullanılır. Başarısız erişimde yerel yaklaşık USD/ton referans serisi devreye girer; bu seri ALI=F, LME veya TÜİK verisi değildir ve resmi piyasa fiyatı yerine geçmez. Arayüz tarihsel seriyi ortalama fiyat çizgisi ve kullanılan kaynak bilgisiyle gösterir. Nihai akademik raporda bu ayrım açıkça belirtilmelidir.
+## Yerel Çalıştırma
 
-## Kalite Kontrolleri
-
-Geliştirme bağımlılıklarını kurduktan sonra testleri çalıştırın:
+Python 3.11 veya 3.12 ile proje klasöründe:
 
 ```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Beklenen sonuç: Hesap motoru ve Streamlit testlerinin tamamının geçmesi.
+Tarayıcı: `http://127.0.0.1:8502`
 
-## Son Kullanıcı Akışı
+Testler:
 
-1. Sol panelde veri modunu ve model parametrelerini seçin.
-2. `Analizi çalıştır` düğmesine basarak Monte Carlo hesaplarını tetikleyin.
-3. Yönetici KPI'larını ve risk grafiğini inceleyin.
-4. Stres testi bölümündeki teslimat gecikmesi eğrilerini karşılaştırın.
-5. CSV veya TXT biçiminde özet rapor indirin.
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
 
-İçerik tekrar üretilebilir olacak şekilde sabit seed (`42`) ve Common Random Numbers yaklaşımı kullanır.
+## Streamlit Community Cloud
+
+GitHub deposunda `main` dalını ve ana dosya olarak `app.py`'yi seçin. `requirements.txt` çalışma zamanı bağımlılıklarını, `.streamlit/config.toml` ise uygulama temasını tanımlar. Harici kimlik bilgisi gerekmez; Yahoo Finance erişimi başarısız olursa uygulama yerel referans serisiyle açılır.
+
+Yönetici CSV'si UTF-8 BOM kodlamasıyla model girdilerini, Q*, EOQ, beklenen maliyet, VaR/CVaR, tasarruf ve risk primini içerir. TXT raporu aynı sonuçlara ek olarak veri durumu açıklamasını verir.
