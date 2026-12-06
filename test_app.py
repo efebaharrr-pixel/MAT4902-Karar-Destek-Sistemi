@@ -18,8 +18,7 @@ def test_app_has_expected_controls():
 
 def test_kpi_metrics_render_in_requested_order():
     app = AppTest.from_file("app.py", default_timeout=30).run()
-
-    assert [metric.label for metric in app.metric] == [
+    expected_labels = [
         "Optimum sipariş Q*",
         "Beklenen maliyet @ Q*",
         "Minimum amaç J(Q)",
@@ -27,6 +26,17 @@ def test_kpi_metrics_render_in_requested_order():
         "CVaR (%95)",
         "EOQ'ya göre maliyet farkı",
     ]
+    kpi_content = [
+        element.value
+        for element in app.markdown
+        if any(f"**{label}**" in element.value for label in expected_labels)
+    ]
+
+    assert [
+        next(label for label in expected_labels if f"**{label}**" in content)
+        for content in kpi_content
+    ] == expected_labels
+    assert all("..." not in content and "…" not in content for content in kpi_content)
 
 
 def test_scenario_presets_update_widgets_and_allow_manual_changes():
@@ -59,7 +69,40 @@ def test_app_runs_after_form_submission():
     app.form_submit_button[0].click().run()
 
     assert not app.exception
-    assert app.metric
+    assert any("**Optimum sipariş Q***" in element.value for element in app.markdown)
+
+
+def test_app_handles_zero_variability_lead_time_penalty_and_full_cvar():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    app.slider("mean_demand").set_value(10000)
+    app.slider("demand_sigma").set_value(0)
+    app.slider("mean_lead").set_value(0)
+    app.slider("stockout_penalty").set_value(0)
+    app.slider("risk_aversion").set_value(1.0)
+    app.form_submit_button[0].click().run()
+
+    assert not app.exception
+    assert app.session_state["mean_lead"] == 0
+    kpi_content = [
+        element.value
+        for element in app.markdown
+        if any(
+            f"**{label}**" in element.value
+            for label in (
+                "Optimum sipariş Q*",
+                "Beklenen maliyet @ Q*",
+                "Minimum amaç J(Q)",
+                "VaR (%95)",
+                "CVaR (%95)",
+                "EOQ'ya göre maliyet farkı",
+            )
+        )
+    ]
+    assert len(kpi_content) == 6
+    assert all(
+        "nan" not in content.lower() and "inf" not in content.lower()
+        for content in kpi_content
+    )
 
 
 def test_data_mode_transitions_and_market_reset_sync_session_state():

@@ -21,8 +21,8 @@ from simulation_engine import (
 
 CHART_COLORS = {
     "primary": "#176B67",
-    "risk": "#C0392B",
     "warning": "#D28A24",
+    "risk": "#C0392B",
     "blue": "#476A91",
     "muted": "#758A86",
 }
@@ -222,7 +222,7 @@ with st.sidebar:
         sigma_i = st.slider("Aylık fiyat değişim oynaklığı σi", 0.0, 0.50, step=0.005, format="%.3f", key="inflation_sigma")
         fixed_cost = st.slider("Sabit sipariş maliyeti K (USD)", 0, 100000, 2500, 500, key="fixed_cost")
         holding_cost = st.slider("Birim elde tutma maliyeti h (USD/ton)", 1, 1000, 50, 5, key="holding_cost")
-        mean_lead = st.slider("Ortalama teslimat süresi λL (gün)", 1, 90, 15, 1, key="mean_lead")
+        mean_lead = st.slider("Ortalama teslimat süresi λL (gün)", 0, 90, 15, 1, key="mean_lead")
         stockout_penalty = st.slider("Birim stoksuzluk cezası cs (USD/ton)", 0, 5000, 500, 50, key="stockout_penalty")
         risk_aversion = st.slider("Riskten kaçınma katsayısı α", 0.0, 1.0, 0.0, 0.05, key="risk_aversion")
         distribution = st.selectbox("Enflasyon dağılımı", ["Normal Dağılım", "Student-t Dağılımı"], key="inflation_distribution")
@@ -251,30 +251,41 @@ result = cached_optimization(
     risk_aversion=float(risk_aversion),
 )
 
+def _format_turkish_number(value: float, decimals: int = 0) -> str:
+    formatted = f"{value:,.{decimals}f}"
+    return formatted.translate(str.maketrans({",": ".", ".": ","}))
+
+
+def _render_kpi(column, label: str, value: str, delta: str | None = None) -> None:
+    content = f"**{label}**\n\n{value}"
+    if delta:
+        content += f"\n\n{delta}"
+    column.markdown(content)
+
+
 cost_gap = result["eoq_expected_cost"] - result["minimum_expected_cost"]
 cost_gap_pct = 100.0 * cost_gap / result["eoq_expected_cost"] if result["eoq_expected_cost"] else 0.0
 risk_premium = result["minimum_objective_value"] - result["minimum_expected_cost"]
 if cost_gap >= 0:
-    cost_gap_delta = f"{cost_gap_pct:+.1f}% tasarruf"
-    cost_gap_delta_color = "normal"
+    cost_gap_delta = f"{cost_gap_pct:+.1f}% tasarruf".replace(".", ",")
+    cost_gap_delta_color = "green"
 else:
-    cost_gap_delta = f"{abs(cost_gap_pct):.1f}% ek maliyet"
-    cost_gap_delta_color = "inverse"
+    cost_gap_delta = f"{abs(cost_gap_pct):.1f}% ek maliyet".replace(".", ",")
+    cost_gap_delta_color = "red"
 
 st.subheader("Yönetici Özeti")
 kpi_first_row = st.columns(3, border=True)
-kpi_first_row[0].metric("Optimum sipariş Q*", f"{result['q_star']:,.0f} ton")
-kpi_first_row[1].metric("Beklenen maliyet @ Q*", f"${result['minimum_expected_cost']:,.0f}")
-kpi_first_row[2].metric("Minimum amaç J(Q)", f"${result['minimum_objective_value']:,.0f}")
+_render_kpi(kpi_first_row[0], "Optimum sipariş Q*", f"{_format_turkish_number(result['q_star'])} ton")
+_render_kpi(kpi_first_row[1], "Beklenen maliyet @ Q*", f"${_format_turkish_number(result['minimum_expected_cost'])}")
+_render_kpi(kpi_first_row[2], "Minimum amaç J(Q)", f"${_format_turkish_number(result['minimum_objective_value'])}")
 kpi_second_row = st.columns(3, border=True)
-kpi_second_row[0].metric("VaR (%95)", f"${result['var_95']:,.0f}")
-kpi_second_row[1].metric("CVaR (%95)", f"${result['cvar_95']:,.0f}")
-kpi_second_row[2].metric(
+kpi_second_row[0].markdown(f"**VaR (%95)**\n\n${_format_turkish_number(result['var_95'])}")
+kpi_second_row[1].markdown(f"**CVaR (%95)**\n\n${_format_turkish_number(result['cvar_95'])}")
+_render_kpi(
+    kpi_second_row[2],
     "EOQ'ya göre maliyet farkı",
-    f"${cost_gap:,.0f}",
-    delta=cost_gap_delta,
-    delta_color=cost_gap_delta_color,
-    help="α = 0 iken beklenen maliyet tasarrufunu gösterir; α > 0 iken model CVaR kuyruk riskini düşürmek için bilinçli risk primi ödeyebilir.",
+    f"${_format_turkish_number(cost_gap)}",
+    f":{cost_gap_delta_color}[{cost_gap_delta}]",
 )
 if np.isclose(result["q_star"], quantities[0]) or np.isclose(result["q_star"], quantities[-1]):
     st.warning("Optimum Q* arama aralığının sınırında; daha geniş bir aralık gerekebilir.")
@@ -301,7 +312,7 @@ with left:
         title="Beklenen maliyet ve Mean–CVaR amaç fonksiyonu", xaxis_title="Sipariş miktarı Q (ton)",
         yaxis_title="Maliyet / amaç fonksiyonu (USD)", height=430,
         legend={"orientation": "h", "y": 1.12, "x": 0, "xanchor": "left", "font": {"size": 10}},
-        margin={"t": 95, "l": 20, "r": 20, "b": 35},
+        margin={"t": 95, "l": 95, "r": 20, "b": 35},
     )
     cost_figure.update_xaxes(tickformat=",.0f", automargin=True)
     cost_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
@@ -313,7 +324,7 @@ with right:
     for value, label, color, position, yshift in [
         (result["minimum_expected_cost"], "Ortalama", CHART_COLORS["primary"], "top left", 0),
         (result["var_95"], "VaR %95", CHART_COLORS["warning"], "top left", -24),
-        (result["cvar_95"], "CVaR %95", CHART_COLORS["risk"], "top right", 0),
+        (result["cvar_95"], "CVaR %95", CHART_COLORS["risk"], "top right", -48),
     ]:
         risk_figure.add_vline(
             x=value,
@@ -327,7 +338,7 @@ with right:
         **PLOTLY_LAYOUT,
         title="Q* noktasındaki toplam maliyet riski", xaxis_title="Toplam maliyet (USD)",
         yaxis_title="Senaryo sayısı", height=430,
-        showlegend=False, margin={"t": 100, "l": 20, "r": 20, "b": 20},
+        showlegend=False, margin={"t": 120, "l": 20, "r": 20, "b": 20},
     )
     risk_figure.update_xaxes(tickprefix="$", tickformat=",.0f", automargin=True)
     risk_figure.update_yaxes(tickformat=",.0f", automargin=True)
@@ -362,8 +373,8 @@ stress_figure.update_layout(
     title="Ortalama teslimat süresi arttıkça optimal sipariş miktarı",
     xaxis_title="Sipariş miktarı Q (ton)", yaxis_title="Beklenen toplam maliyet (USD)",
     height=430,
-    legend={"orientation": "h", "y": -0.28, "x": 0, "xanchor": "left", "font": {"size": 10}},
-    margin={"t": 65, "l": 25, "r": 20, "b": 75},
+    legend={"orientation": "h", "y": 1.12, "x": 0, "xanchor": "left", "font": {"size": 10}},
+    margin={"t": 95, "l": 25, "r": 20, "b": 35},
 )
 stress_figure.update_xaxes(tickformat=",.0f", automargin=True)
 stress_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
@@ -449,14 +460,16 @@ download_columns[0].download_button(
     width="stretch",
 )
 report_text = "ALÜMİNYUM TEDARİK DSS | YÖNETİCİ RAPORU\n\n"
-report_text += f"Optimum sipariş miktarı: {result['q_star']:,.0f} ton\n"
-report_text += f"Beklenen toplam maliyet @ Q*: {result['minimum_expected_cost']:,.2f} USD\n"
-report_text += f"Minimum amaç fonksiyonu J(Q): {result['minimum_objective_value']:,.2f} USD\n"
-report_text += f"VaR (%95): {result['var_95']:,.2f} USD\nCVaR (%95): {result['cvar_95']:,.2f} USD\n"
-report_text += f"Klasik EOQ: {result['eoq']:,.2f} ton\nEOQ beklenen maliyeti: {result['eoq_expected_cost']:,.2f} USD\n"
-report_text += f"EOQ'ya göre maliyet farkı: {cost_gap:,.2f} USD ({cost_gap_pct:+.2f}%)\n\n"
-report_text += f"Risk primi (J(Q*) - E[TC(Q*)]): {risk_premium:,.2f} USD\n\n"
-report_text += "PARAMETRELER\n" + parameters.to_string(index=False) + "\n\n"
+report_text += f"Optimum sipariş miktarı: {_format_turkish_number(result['q_star'])} ton\n"
+report_text += f"Beklenen toplam maliyet @ Q*: {_format_turkish_number(result['minimum_expected_cost'], 2)} USD\n"
+report_text += f"Minimum amaç fonksiyonu J(Q): {_format_turkish_number(result['minimum_objective_value'], 2)} USD\n"
+report_text += f"VaR (%95): {_format_turkish_number(result['var_95'], 2)} USD\nCVaR (%95): {_format_turkish_number(result['cvar_95'], 2)} USD\n"
+report_text += f"Klasik EOQ: {_format_turkish_number(result['eoq'], 2)} ton\nEOQ beklenen maliyeti: {_format_turkish_number(result['eoq_expected_cost'], 2)} USD\n"
+report_text += f"EOQ'ya göre maliyet farkı: {_format_turkish_number(cost_gap, 2)} USD ({_format_turkish_number(cost_gap_pct, 2)}%)\n\n"
+report_text += f"Risk primi (J(Q*) - E[TC(Q*)]): {_format_turkish_number(risk_premium, 2)} USD\n\n"
+report_text += "PARAMETRELER\n" + parameters.to_string(
+    index=False, float_format=lambda value: _format_turkish_number(value, 3)
+) + "\n\n"
 report_text += f"Veri durumu: {market['message'] if live_mode else 'Özel senaryo parametreleri kullanıldı.'}\n"
 download_columns[1].download_button(
     "Özet raporu TXT indir",
@@ -496,7 +509,7 @@ with st.expander("Tarihsel alüminyum fiyatları"):
         y=average_price,
         line_dash="dash",
         line_color=CHART_COLORS["warning"],
-        annotation_text=f"Ortalama ${average_price:,.0f}/ton",
+        annotation_text=f"Ortalama ${_format_turkish_number(average_price)}/ton",
     )
     history_figure.update_layout(
         **PLOTLY_LAYOUT,
