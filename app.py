@@ -208,13 +208,14 @@ else:
     cost_gap_delta_color = "inverse"
 
 st.subheader("Yönetici Özeti")
-kpi_columns = st.columns(6, border=True)
-kpi_columns[0].metric("Optimum sipariş Q*", f"{result['q_star']:,.0f} ton")
-kpi_columns[1].metric("Beklenen maliyet @ Q*", f"${result['minimum_expected_cost']:,.0f}")
-kpi_columns[2].metric("Minimum amaç J(Q)", f"${result['minimum_objective_value']:,.0f}")
-kpi_columns[3].metric("VaR (%95)", f"${result['var_95']:,.0f}")
-kpi_columns[4].metric("CVaR (%95)", f"${result['cvar_95']:,.0f}")
-kpi_columns[5].metric(
+kpi_first_row = st.columns(3, border=True)
+kpi_first_row[0].metric("Optimum sipariş Q*", f"{result['q_star']:,.0f} ton")
+kpi_first_row[1].metric("Beklenen maliyet @ Q*", f"${result['minimum_expected_cost']:,.0f}")
+kpi_first_row[2].metric("Minimum amaç J(Q)", f"${result['minimum_objective_value']:,.0f}")
+kpi_second_row = st.columns(3, border=True)
+kpi_second_row[0].metric("VaR (%95)", f"${result['var_95']:,.0f}")
+kpi_second_row[1].metric("CVaR (%95)", f"${result['cvar_95']:,.0f}")
+kpi_second_row[2].metric(
     "EOQ'ya göre maliyet farkı",
     f"${cost_gap:,.0f}",
     delta=cost_gap_delta,
@@ -251,16 +252,23 @@ with left:
 with right:
     risk_figure = go.Figure()
     risk_figure.add_trace(go.Histogram(x=result["optimum_costs"], nbinsx=45, name="Senaryo maliyetleri", marker_color="#4E8C87", opacity=0.82))
-    for value, label, color in [
-        (result["minimum_expected_cost"], "Ortalama", "#176B67"),
-        (result["var_95"], "VaR %95", "#D28A24"),
-        (result["cvar_95"], "CVaR %95", "#C0392B"),
+    for value, label, color, position, yshift in [
+        (result["minimum_expected_cost"], "Ortalama", "#176B67", "top left", 0),
+        (result["var_95"], "VaR %95", "#D28A24", "top left", -24),
+        (result["cvar_95"], "CVaR %95", "#C0392B", "top right", 0),
     ]:
-        risk_figure.add_vline(x=value, line_dash="dash", line_color=color, annotation_text=label)
+        risk_figure.add_vline(
+            x=value,
+            line_dash="dash",
+            line_color=color,
+            annotation_text=label,
+            annotation_position=position,
+            annotation={"yshift": yshift},
+        )
     risk_figure.update_layout(
         title="Q* noktasındaki toplam maliyet riski", xaxis_title="Toplam maliyet (USD)",
         yaxis_title="Senaryo sayısı", template="plotly_white", height=430,
-        showlegend=False, margin={"t": 75, "l": 20, "r": 20, "b": 20},
+        showlegend=False, margin={"t": 100, "l": 20, "r": 20, "b": 20},
     )
     st.plotly_chart(risk_figure, width="stretch", alt="Optimum sipariş miktarı için toplam maliyet dağılımı")
 
