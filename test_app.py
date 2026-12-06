@@ -3,6 +3,23 @@ from __future__ import annotations
 from streamlit.testing.v1 import AppTest
 
 
+CONTROL_STATE_KEYS = (
+    "data_mode",
+    "base_price",
+    "mean_demand",
+    "demand_sigma",
+    "mean_inflation",
+    "inflation_sigma",
+    "fixed_cost",
+    "holding_cost",
+    "mean_lead",
+    "stockout_penalty",
+    "risk_aversion",
+    "inflation_distribution",
+    "scenario_count",
+)
+
+
 def test_app_starts_without_exceptions():
     app = AppTest.from_file("app.py", default_timeout=30).run()
     assert not app.exception
@@ -65,32 +82,22 @@ def test_scenario_presets_update_widgets_and_allow_manual_changes():
 
 def test_crisis_to_base_preset_resets_base_parameters():
     app = AppTest.from_file("app.py", default_timeout=30).run()
+    base_values = {key: app.session_state[key] for key in CONTROL_STATE_KEYS}
     app.selectbox(key="scenario_preset").select("Kriz / Kalın Kuyruk Senaryosu").run()
     app.selectbox(key="scenario_preset").select("Baz Piyasa Senaryosu").run()
 
-    assert app.session_state["mean_lead"] == 15
-    assert app.session_state["demand_sigma"] == 100
-    assert app.session_state["inflation_distribution"] == "Normal Dağılım"
-    assert app.session_state["risk_aversion"] == 0.0
-    assert app.session_state["data_mode"] == "Piyasa/Referans Verisi"
-    assert app.session_state["mean_demand"] == 500
-    assert app.session_state["fixed_cost"] == 2500
-    assert app.session_state["holding_cost"] == 50
-    assert app.session_state["stockout_penalty"] == 500
-    assert app.session_state["scenario_count"] == 10000
+    assert {key: app.session_state[key] for key in CONTROL_STATE_KEYS} == base_values
     assert not app.exception
 
 
 def test_crisis_to_risk_averse_preset_resets_crisis_parameters():
     app = AppTest.from_file("app.py", default_timeout=30).run()
+    base_values = {key: app.session_state[key] for key in CONTROL_STATE_KEYS}
     app.selectbox(key="scenario_preset").select("Kriz / Kalın Kuyruk Senaryosu").run()
     app.selectbox(key="scenario_preset").select("Riskten Kaçınan Yönetim").run()
 
-    assert app.session_state["mean_lead"] == 15
-    assert app.session_state["demand_sigma"] == 100
-    assert app.session_state["inflation_distribution"] == "Normal Dağılım"
-    assert app.session_state["risk_aversion"] == 0.50
-    assert app.session_state["data_mode"] == "Piyasa/Referans Verisi"
+    expected_values = {**base_values, "risk_aversion": 0.50}
+    assert {key: app.session_state[key] for key in CONTROL_STATE_KEYS} == expected_values
     assert not app.exception
 
 

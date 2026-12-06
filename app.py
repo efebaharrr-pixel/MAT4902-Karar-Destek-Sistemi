@@ -138,7 +138,7 @@ def _reset_market_data(price: float, mean_return: float, volatility: float) -> N
     )
 
 
-def _apply_scenario_preset(price: float, mean_return: float, volatility: float) -> None:
+def _apply_scenario_preset(volatility: float) -> None:
     preset = st.session_state["scenario_preset"]
     if preset == "Elle ayarla":
         return
@@ -202,7 +202,7 @@ with st.sidebar:
         ],
         key="scenario_preset",
         on_change=_apply_scenario_preset,
-        args=(market["price"], market["mean_return"], market["volatility"]),
+        args=(market_volatility,),
         help="Seçim, ilgili kaydırıcıları anında günceller; parametreleri daha sonra elle değiştirebilirsiniz.",
     )
     data_mode = st.selectbox(
@@ -385,7 +385,7 @@ stress_figure.update_layout(
 stress_figure.update_xaxes(tickformat=",.0f", automargin=True)
 stress_figure.update_yaxes(tickprefix="$", tickformat=",.0f", automargin=True)
 st.plotly_chart(stress_figure, width="stretch", alt="Teslimat gecikmesi stres seviyelerine göre maliyet eğrileri")
-st.caption("Teslimat süreleri her stres düzeyinde Poisson dağılımından ortak uniform örneklerle üretilir (Common Random Numbers).")
+st.caption("Teslimat süreleri her stres düzeyinde Poisson dağılımından ortak rastgele sayılar (CRN) yöntemiyle üretilir.")
 
 stress_metric_figure = make_subplots(specs=[[{"secondary_y": True}]])
 stress_metric_figure.add_trace(

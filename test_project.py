@@ -8,6 +8,7 @@ from simulation_engine import (
     build_quantity_grid,
     delivery_stress_analysis,
     delivery_stress_levels,
+    evaluate_order_quantities,
     generate_scenarios,
     optimize_order_quantity,
 )
@@ -53,6 +54,59 @@ def test_optimization_is_reproducible_and_q_is_in_grid():
     assert result["var_95"] <= result["cvar_95"]
     assert result["eoq"] > 0
     assert "cost_matrix" not in result
+
+
+def test_vectorized_costs_and_partition_cvar_match_scalar_reference():
+    scenarios = {
+        "demand": np.array([100.0, 250.0, 500.0, 800.0]),
+        "lead_days": np.array([0.0, 15.0, 30.0, 60.0]),
+        "inflation_shock": np.array([-1.0, -0.25, 0.5, 1.5]),
+    }
+    quantities = np.array([100.0, 250.0, 500.0])
+    parameters = {
+        "base_price": 2500.0,
+        "mean_demand": 500.0,
+        "mean_inflation": 0.01,
+        "sigma_inflation": 0.04,
+        "holding_cost": 50.0,
+        "fixed_order_cost": 2500.0,
+        "stockout_penalty": 500.0,
+    }
+    expected_costs, cost_matrix = evaluate_order_quantities(
+        quantities,
+        scenarios,
+        parameters["base_price"],
+        parameters["mean_inflation"],
+        parameters["sigma_inflation"],
+        parameters["holding_cost"],
+        parameters["fixed_order_cost"],
+        parameters["stockout_penalty"],
+    )
+    scalar_costs = np.empty_like(cost_matrix)
+    for scenario_index, (demand, lead_days, shock) in enumerate(
+        zip(scenarios["demand"], scenarios["lead_days"], scenarios["inflation_shock"])
+    ):
+        inflation = max(-0.95, parameters["mean_inflation"] + parameters["sigma_inflation"] * shock)
+        for quantity_index, quantity in enumerate(quantities):
+            scalar_costs[scenario_index, quantity_index] = (
+                parameters["base_price"] * (1.0 + inflation) * demand
+                + parameters["holding_cost"] * quantity / 2.0
+                + parameters["fixed_order_cost"] * demand / quantity
+                + parameters["stockout_penalty"] * max(0.0, demand * lead_days / 30.0 - quantity)
+            )
+
+    result = optimize_order_quantity(
+        quantities,
+        scenarios,
+        risk_aversion=0.6,
+        **parameters,
+    )
+    tail_count = int(np.ceil(0.05 * len(scenarios["demand"])))
+    scalar_cvar = np.sort(scalar_costs, axis=0)[-tail_count:, :].mean(axis=0)
+
+    assert np.allclose(cost_matrix, scalar_costs)
+    assert np.allclose(expected_costs, scalar_costs.mean(axis=0))
+    assert np.allclose(result["cvar_costs"], scalar_cvar)
 
 
 def test_dynamic_quantity_grid_covers_high_demand_and_long_lead_optimum():
@@ -152,10 +206,12 @@ def test_delivery_stress_has_exactly_five_levels():
 
 
 def test_fallback_marks_reference_series_not_live():
-    market = _fallback_data("test")
+    market = _fallback_data()
 
     assert market["source"] == "Yerel referans veri seti"
     assert "resmi" in market["message"].lower()
+    assert "Canlı piyasa verisi alınamadı" in market["message"]
+    assert "ValueError" not in market["message"]
     assert len(market["history"]) > 0
 
 

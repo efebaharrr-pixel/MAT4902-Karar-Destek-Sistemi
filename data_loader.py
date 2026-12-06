@@ -35,7 +35,7 @@ def _summarize_history(prices: pd.Series, source: str, message: str) -> dict[str
     }
 
 
-def _fallback_data(reason: str) -> dict[str, Any]:
+def _fallback_data() -> dict[str, Any]:
     dates = pd.date_range(
         end=pd.Timestamp.today().normalize(),
         periods=len(_REFERENCE_PRICES),
@@ -45,7 +45,7 @@ def _fallback_data(reason: str) -> dict[str, Any]:
     return _summarize_history(
         prices,
         "Yerel referans veri seti",
-        f"Canlı piyasa verisi alınamadı ({reason}). Yaklaşık tarihsel USD/ton referans serisi kullanılıyor; ALI=F/COMEX vadeli fiyatının veya resmi LME/TÜİK fiyatının yerine geçmez.",
+        "Canlı piyasa verisi alınamadı. Yaklaşık tarihsel USD/ton referans serisi kullanılıyor; ALI=F/COMEX vadeli fiyatının veya resmi LME/TÜİK fiyatının yerine geçmez.",
     )
 
 
@@ -70,5 +70,5 @@ def load_aluminum_market_data(period: str = "5y") -> dict[str, Any]:
             "Yahoo Finance (ALI=F, COMEX alüminyum vadeli)",
             "Canlı ALI=F COMEX alüminyum vadeli fiyatı (USD/ton) kullanılıyor.",
         )
-    except Exception as exc:  # Ağ, sağlayıcı ve sembol hatalarında uygulama çalışmaya devam eder.
-        return _fallback_data(f"{type(exc).__name__}: {exc}")
+    except Exception:  # Ağ, sağlayıcı ve sembol hatalarında uygulama çalışmaya devam eder.
+        return _fallback_data()

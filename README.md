@@ -22,7 +22,7 @@ TC(Q)=P_0(1+i)D+h\frac{Q}{2}+K\frac{D}{Q}+c_s\max(0,L_D-Q),
 \qquad L_D=D\frac{L}{30}.
 $$
 
-Talep $D$ normal, teslimat süresi $L$ Poisson dağılımlıdır. Fiyat değişim şoku normal veya varyansı 1'e ölçeklenmiş Student-t($df=5$) seçilebilir. Aday siparişler aynı seed'li Common Random Numbers senaryolarını kullanır. Karar ölçütü:
+Talep $D$ normal, teslimat süresi $L$ Poisson dağılımlıdır. Fiyat değişim şoku normal veya varyansı 1'e ölçeklenmiş Student-t($df=5$) seçilebilir. Aday siparişler aynı seed ile üretilen ortak rastgele sayılar (CRN) senaryolarını kullanır. Karar ölçütü:
 
 $$
 J(Q)=(1-\alpha)E[TC(Q)]+\alpha\,CVaR_{95}(Q),
