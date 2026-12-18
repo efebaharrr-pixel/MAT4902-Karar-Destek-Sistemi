@@ -282,3 +282,81 @@ def test_delivery_stress_analysis_returns_five_finite_monotonic_levels():
     assert np.all(np.isfinite(result["q_stars"]))
     assert np.all(np.isfinite(result["cvar_at_optimum"]))
     assert np.all(np.diff(result["expected_costs"], axis=0) >= -1e-10)
+
+
+def test_crn_invariance_between_normal_and_student_t_at_alpha_zero():
+    normal_scenarios = generate_scenarios(
+        10000, 500, 100, 0.04, 15, distribution="Normal Dağılım", seed=42
+    )
+    student_scenarios = generate_scenarios(
+        10000, 500, 100, 0.04, 15, distribution="Student-t Dağılımı", seed=42
+    )
+
+    assert np.array_equal(normal_scenarios["demand"], student_scenarios["demand"])
+    assert np.array_equal(normal_scenarios["lead_uniform"], student_scenarios["lead_uniform"])
+    assert np.array_equal(normal_scenarios["lead_days"], student_scenarios["lead_days"])
+    assert not np.array_equal(
+        normal_scenarios["inflation_shock"], student_scenarios["inflation_shock"]
+    )
+
+    quantities = build_quantity_grid(500.0, 15.0, 2500.0, 50.0)
+    common = {
+        "base_price": 2500.0,
+        "mean_demand": 500.0,
+        "mean_inflation": 0.01,
+        "sigma_inflation": 0.04,
+        "holding_cost": 50.0,
+        "fixed_order_cost": 2500.0,
+        "stockout_penalty": 500.0,
+        "risk_aversion": 0.0,
+    }
+    normal_result = optimize_order_quantity(quantities, normal_scenarios, **common)
+    student_result = optimize_order_quantity(quantities, student_scenarios, **common)
+
+    assert normal_result["q_star"] == student_result["q_star"]
+
+
+def test_mat4901_continuity_without_stockout_or_lead_time():
+    """MAT 4901 (λL=0, c_s=0, Q=100..2000 adım 50, TL bazlı) süreklilik testi.
+
+    -0.95 enflasyon alt sınırı devreye girmediğinde, λL=0 ve c_s=0 altında beklenen
+    toplam maliyet E[TC(Q)] = E[P0(1+i)D] + h*Q/2 + K*E[D]/Q biçimine indirgenir;
+    örneklem ortalaması E[D] ile teorik EOQ noktasının en yakın ızgara adayına düşer.
+    """
+    quantities = np.arange(100.0, 2001.0, 50.0)
+    mean_demand = 500.0
+    mean_inflation = 0.03
+    sigma_inflation = 0.05
+    base_price = 80000.0
+    holding_cost = 1500.0
+    fixed_order_cost = 75000.0
+
+    scenarios = generate_scenarios(
+        10000, mean_demand, 100.0, sigma_inflation, 0.0, distribution="Normal Dağılım", seed=42
+    )
+    assert np.all(scenarios["lead_days"] == 0.0)
+    raw_inflation = mean_inflation + sigma_inflation * scenarios["inflation_shock"]
+    assert np.all(raw_inflation > -0.95)
+
+    result = optimize_order_quantity(
+        quantities,
+        scenarios,
+        base_price=base_price,
+        mean_demand=mean_demand,
+        mean_inflation=mean_inflation,
+        sigma_inflation=sigma_inflation,
+        holding_cost=holding_cost,
+        fixed_order_cost=fixed_order_cost,
+        stockout_penalty=0.0,
+        risk_aversion=0.0,
+    )
+
+    sample_mean_purchase = float(np.mean(base_price * (1.0 + raw_inflation) * scenarios["demand"]))
+    sample_mean_demand = float(np.mean(scenarios["demand"]))
+    analytic_expected = (
+        sample_mean_purchase
+        + holding_cost * quantities / 2.0
+        + fixed_order_cost * sample_mean_demand / quantities
+    )
+    assert np.allclose(result["expected_costs"], analytic_expected)
+    assert result["q_star"] == quantities[int(np.argmin(analytic_expected))]

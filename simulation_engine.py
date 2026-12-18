@@ -82,19 +82,24 @@ def generate_scenarios(
     if mu_demand < 0 or sigma_demand < 0 or sigma_inflation < 0 or mean_lead_days < 0:
         raise ValueError("Talep, oynaklık ve teslimat parametreleri geçersiz.")
 
-    rng = np.random.default_rng(seed)
-    demand = np.maximum(0.0, rng.normal(mu_demand, sigma_demand, n_scenarios))
+    # Her rastgele bileşen için bağımsız RNG akışı; dağılımlar arası CRN korunur.
+    demand_seed, inflation_seed, lead_seed = np.random.SeedSequence(seed).spawn(3)
+    demand_rng = np.random.default_rng(demand_seed)
+    inflation_rng = np.random.default_rng(inflation_seed)
+    lead_rng = np.random.default_rng(lead_seed)
+
+    demand = np.maximum(0.0, demand_rng.normal(mu_demand, sigma_demand, n_scenarios))
     if distribution == "Student-t Dağılımı":
         # df=5 için standart sapması 1 olan t şoku.
-        inflation_shock = rng.standard_t(STUDENT_T_DF, n_scenarios) * np.sqrt(
+        inflation_shock = inflation_rng.standard_t(STUDENT_T_DF, n_scenarios) * np.sqrt(
             (STUDENT_T_DF - 2) / STUDENT_T_DF
         )
     elif distribution == "Normal Dağılım":
-        inflation_shock = rng.standard_normal(n_scenarios)
+        inflation_shock = inflation_rng.standard_normal(n_scenarios)
     else:
         raise ValueError("Dağılım tipi Normal veya Student-t olmalıdır.")
 
-    lead_uniform = rng.random(n_scenarios)
+    lead_uniform = lead_rng.random(n_scenarios)
     lead_days = _poisson_from_uniforms(lead_uniform, mean_lead_days)
     return {
         "demand": demand,
