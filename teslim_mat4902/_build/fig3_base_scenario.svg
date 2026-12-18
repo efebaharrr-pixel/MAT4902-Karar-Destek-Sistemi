@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 355" width="920" height="355" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="355" fill="#FFFFFF"/>
+<text x="460.0" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">Baz Piyasa Senaryosu — Maliyet Eğrisi ve Risk Dağılımı</text>
+<text x="460.0" y="38" text-anchor="middle" font-size="10.8" fill="#64748B">Normal Dağılım · α = 0,00 · λL = 15 gün · σD = 100 ton · N = 10.000</text>
+<line x1="78" y1="257.5" x2="448" y2="257.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="261.5" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,30M</text>
+<line x1="78" y1="177.2" x2="448" y2="177.2" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="181.2" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,35M</text>
+<line x1="78" y1="96.9" x2="448" y2="96.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="100.9" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,40M</text>
+<line x1="165.2" y1="62" x2="165.2" y2="301" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="165.2" y="317" text-anchor="middle" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="259.5" y1="62" x2="259.5" y2="301" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="259.5" y="317" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="353.7" y1="62" x2="353.7" y2="301" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="353.7" y="317" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.500</text>
+<line x1="448.0" y1="62" x2="448.0" y2="301" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="448.0" y="317" text-anchor="middle" font-size="9.5" fill="#2C3E50">2.000</text>
+<line x1="113.1" y1="62" x2="113.1" y2="301" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="117.1" y="75" font-size="9.2" font-weight="700" fill="#C9821E">EOQ=224</text>
+<polyline points="78.0,82.3 78.4,86.6 78.8,90.8 79.2,95.0 79.7,99.2 80.1,103.3 80.6,107.5 81.2,111.6 81.7,115.7 82.3,119.9 82.9,124.1 83.6,128.4 84.3,132.7 85.0,137.1 85.7,141.5 86.6,146.1 87.4,150.7 88.3,155.5 89.2,160.4 90.2,165.4 91.3,170.6 92.4,175.9 93.6,181.4 94.8,187.0 96.1,192.7 97.4,198.6 98.9,204.7 100.4,210.8 102.0,217.1 103.7,223.4 105.5,229.7 107.3,235.9 109.3,242.1 111.4,248.0 113.6,253.7 115.9,259.1 118.3,264.1 120.9,268.6 123.6,272.5 126.5,275.9 129.5,278.7 132.7,280.9 136.0,282.6 139.6,283.8 143.3,284.5 147.2,284.8 151.4,284.8 155.7,284.5 160.3,284.0 165.2,283.3 170.9,282.4 176.5,281.4 182.2,280.4 187.8,279.4 193.5,278.4 199.1,277.3 204.8,276.2 210.4,275.1 216.1,274.0 221.8,272.9 227.4,271.8 233.1,270.7 238.7,269.6 244.4,268.4 250.0,267.3 255.7,266.1 261.4,265.0 267.0,263.9 272.7,262.7 278.3,261.5 284.0,260.4 289.6,259.2 295.3,258.1 300.9,256.9 306.6,255.7 312.3,254.6 317.9,253.4 323.6,252.2 329.2,251.1 334.9,249.9 340.5,248.7 346.2,247.5 351.8,246.4 357.5,245.2 363.2,244.0 368.8,242.8 374.5,241.6 380.1,240.5 385.8,239.3 391.4,238.1 397.1,236.9 402.8,235.7 408.4,234.5 414.1,233.3 419.7,232.2 425.4,231.0 431.0,229.8 436.7,228.6 442.3,227.4 448.0,226.2" fill="none" stroke="#176B67" stroke-width="2.5"/>
+<circle cx="147.2" cy="284.8" r="5.5" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1.4"/>
+<rect x="95.2" y="257.8" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="147.2" y="269.8" text-anchor="middle" font-size="9.3" font-weight="700" fill="#FFFFFF">Q* = 405 ton</text>
+<line x1="78" y1="62" x2="78" y2="301" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="78" y1="301" x2="448" y2="301" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="263.0" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Sipariş Miktarı Q (ton)</text>
+<text x="20" y="181.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 20 181.5)">Maliyet / Amaç (USD)</text>
+<text x="263.0" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(a) Maliyet Eğrisi ve Optimum Nokta</text>
+<line x1="86" y1="289" x2="104" y2="289" stroke="#176B67" stroke-width="2.5"/>
+<text x="108" y="292" font-size="8.8" fill="#2C3E50">E[TC(Q)]</text>
+<line x1="505" y1="301.0" x2="894" y2="301.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="304.5" text-anchor="end" font-size="9.5" fill="#2C3E50">0</text>
+<line x1="505" y1="237.3" x2="894" y2="237.3" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="240.8" text-anchor="end" font-size="9.5" fill="#2C3E50">250</text>
+<line x1="505" y1="173.6" x2="894" y2="173.6" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="177.1" text-anchor="end" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="505" y1="109.9" x2="894" y2="109.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="113.4" text-anchor="end" font-size="9.5" fill="#2C3E50">750</text>
+<rect x="505.0" y="300.7" width="7.8" height="0.3" fill="#176B67" opacity="0.72"/>
+<rect x="513.6" y="301.0" width="7.8" height="0.0" fill="#176B67" opacity="0.72"/>
+<rect x="522.3" y="301.0" width="7.8" height="0.0" fill="#176B67" opacity="0.72"/>
+<rect x="530.9" y="300.7" width="7.8" height="0.3" fill="#176B67" opacity="0.72"/>
+<rect x="539.6" y="301.0" width="7.8" height="0.0" fill="#176B67" opacity="0.72"/>
+<rect x="548.2" y="300.5" width="7.8" height="0.5" fill="#176B67" opacity="0.72"/>
+<rect x="556.9" y="300.0" width="7.8" height="1.0" fill="#176B67" opacity="0.72"/>
+<rect x="565.5" y="297.2" width="7.8" height="3.8" fill="#176B67" opacity="0.72"/>
+<rect x="574.2" y="295.1" width="7.8" height="5.9" fill="#176B67" opacity="0.72"/>
+<rect x="582.8" y="294.4" width="7.8" height="6.6" fill="#176B67" opacity="0.72"/>
+<rect x="591.4" y="289.8" width="7.8" height="11.2" fill="#176B67" opacity="0.72"/>
+<rect x="600.1" y="285.2" width="7.8" height="15.8" fill="#176B67" opacity="0.72"/>
+<rect x="608.7" y="275.5" width="7.8" height="25.5" fill="#176B67" opacity="0.72"/>
+<rect x="617.4" y="264.1" width="7.8" height="36.9" fill="#176B67" opacity="0.72"/>
+<rect x="626.0" y="249.8" width="7.8" height="51.2" fill="#176B67" opacity="0.72"/>
+<rect x="634.7" y="232.5" width="7.8" height="68.5" fill="#176B67" opacity="0.72"/>
+<rect x="643.3" y="209.3" width="7.8" height="91.7" fill="#176B67" opacity="0.72"/>
+<rect x="652.0" y="204.7" width="7.8" height="96.3" fill="#176B67" opacity="0.72"/>
+<rect x="660.6" y="175.7" width="7.8" height="125.3" fill="#176B67" opacity="0.72"/>
+<rect x="669.2" y="158.1" width="7.8" height="142.9" fill="#176B67" opacity="0.72"/>
+<rect x="677.9" y="133.4" width="7.8" height="167.6" fill="#176B67" opacity="0.72"/>
+<rect x="686.5" y="126.7" width="7.8" height="174.3" fill="#176B67" opacity="0.72"/>
+<rect x="695.2" y="98.5" width="7.8" height="202.5" fill="#176B67" opacity="0.72"/>
+<rect x="703.8" y="122.7" width="7.8" height="178.3" fill="#176B67" opacity="0.72"/>
+<rect x="712.5" y="110.2" width="7.8" height="190.8" fill="#176B67" opacity="0.72"/>
+<rect x="721.1" y="131.1" width="7.8" height="169.9" fill="#176B67" opacity="0.72"/>
+<rect x="729.8" y="146.1" width="7.8" height="154.9" fill="#176B67" opacity="0.72"/>
+<rect x="738.4" y="168.8" width="7.8" height="132.2" fill="#176B67" opacity="0.72"/>
+<rect x="747.0" y="187.4" width="7.8" height="113.6" fill="#176B67" opacity="0.72"/>
+<rect x="755.7" y="215.9" width="7.8" height="85.1" fill="#176B67" opacity="0.72"/>
+<rect x="764.3" y="230.2" width="7.8" height="70.8" fill="#176B67" opacity="0.72"/>
+<rect x="773.0" y="237.1" width="7.8" height="63.9" fill="#176B67" opacity="0.72"/>
+<rect x="781.6" y="251.1" width="7.8" height="49.9" fill="#176B67" opacity="0.72"/>
+<rect x="790.3" y="265.8" width="7.8" height="35.2" fill="#B83A2D" opacity="0.78"/>
+<rect x="798.9" y="276.3" width="7.8" height="24.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="807.6" y="284.4" width="7.8" height="16.6" fill="#B83A2D" opacity="0.78"/>
+<rect x="816.2" y="288.5" width="7.8" height="12.5" fill="#B83A2D" opacity="0.78"/>
+<rect x="824.8" y="294.1" width="7.8" height="6.9" fill="#B83A2D" opacity="0.78"/>
+<rect x="833.5" y="296.7" width="7.8" height="4.3" fill="#B83A2D" opacity="0.78"/>
+<rect x="842.1" y="296.9" width="7.8" height="4.1" fill="#B83A2D" opacity="0.78"/>
+<rect x="850.8" y="298.5" width="7.8" height="2.5" fill="#B83A2D" opacity="0.78"/>
+<rect x="859.4" y="299.7" width="7.8" height="1.3" fill="#B83A2D" opacity="0.78"/>
+<rect x="868.1" y="300.2" width="7.8" height="0.8" fill="#B83A2D" opacity="0.78"/>
+<rect x="876.7" y="300.7" width="7.8" height="0.3" fill="#B83A2D" opacity="0.78"/>
+<rect x="885.4" y="300.2" width="7.8" height="0.8" fill="#B83A2D" opacity="0.78"/>
+<line x1="706.9" y1="62" x2="706.9" y2="301" stroke="#003B73" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="710.9" y="72.0" width="104" height="17" rx="3" fill="#003B73"/>
+<text x="762.9" y="84.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">Ort: $1,28M</text>
+<line x1="786.5" y1="62" x2="786.5" y2="301" stroke="#C9821E" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="678.5" y="93.0" width="104" height="17" rx="3" fill="#C9821E"/>
+<text x="730.5" y="105.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">VaR95: $1,72M</text>
+<line x1="808.1" y1="62" x2="808.1" y2="301" stroke="#B83A2D" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="700.1" y="114.0" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="752.1" y="126.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">CVaR95: $1,84M</text>
+<line x1="655.7" y1="301" x2="655.7" y2="305" stroke="#2C3E50" stroke-width="1"/>
+<text x="655.7" y="317" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,00M</text>
+<line x1="836.4" y1="301" x2="836.4" y2="305" stroke="#2C3E50" stroke-width="1"/>
+<text x="836.4" y="317" text-anchor="middle" font-size="9.2" fill="#2C3E50">$2,00M</text>
+<line x1="505" y1="62" x2="505" y2="301" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="505" y1="301" x2="894" y2="301" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="699.5" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Toplam Maliyet TC(Q*) (USD)</text>
+<text x="469" y="181.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 469 181.5)">Senaryo Sayısı</text>
+<text x="699.5" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(b) Q* Noktasında Maliyet Dağılımı ve Kuyruk Riski</text>
+</svg>
