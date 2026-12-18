@@ -83,19 +83,23 @@ def generate_scenarios(
         raise ValueError("Talep, oynaklık ve teslimat parametreleri geçersiz.")
 
     # Her rastgele bileşen için bağımsız RNG akışı; dağılımlar arası CRN korunur.
-    demand_seed, inflation_seed, lead_seed = np.random.SeedSequence(seed).spawn(3)
+    demand_seed, inflation_seed, lead_seed, student_scale_seed = np.random.SeedSequence(seed).spawn(4)
     demand_rng = np.random.default_rng(demand_seed)
     inflation_rng = np.random.default_rng(inflation_seed)
     lead_rng = np.random.default_rng(lead_seed)
 
     demand = np.maximum(0.0, demand_rng.normal(mu_demand, sigma_demand, n_scenarios))
+    normal_inflation_shock = inflation_rng.standard_normal(n_scenarios)
     if distribution == "Student-t Dağılımı":
-        # df=5 için standart sapması 1 olan t şoku.
-        inflation_shock = inflation_rng.standard_t(STUDENT_T_DF, n_scenarios) * np.sqrt(
-            (STUDENT_T_DF - 2) / STUDENT_T_DF
+        scale_rng = np.random.default_rng(student_scale_seed)
+        chi_square = scale_rng.chisquare(STUDENT_T_DF, n_scenarios)
+        inflation_shock = (
+            normal_inflation_shock
+            / np.sqrt(chi_square / STUDENT_T_DF)
+            * np.sqrt((STUDENT_T_DF - 2) / STUDENT_T_DF)
         )
     elif distribution == "Normal Dağılım":
-        inflation_shock = inflation_rng.standard_normal(n_scenarios)
+        inflation_shock = normal_inflation_shock
     else:
         raise ValueError("Dağılım tipi Normal veya Student-t olmalıdır.")
 
@@ -173,6 +177,8 @@ def optimize_order_quantity(
     risk_aversion: float = 0.0,
 ) -> dict[str, Any]:
     """Mean-CVaR optimizasyonu, EOQ karşılaştırması ve VaR/CVaR ölçütleri."""
+    if not np.isfinite(mean_demand) or mean_demand < 0:
+        raise ValueError("Ortalama talep sonlu ve negatif olmayan bir sayı olmalıdır.")
     if not np.isfinite(risk_aversion) or not 0.0 <= risk_aversion <= 1.0:
         raise ValueError("Riskten kaçınma katsayısı [0, 1] aralığında olmalıdır.")
     expected_costs, cost_matrix = evaluate_order_quantities(

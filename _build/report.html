@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>MAT 4902 Tasarım Projesi Raporu — Efe Bahar</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 23mm 23mm 23mm 23mm;
+    @bottom-left {
+      content: "Matematik Mühendisliği Tasarımı";
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 9.5pt;
+      color: #003B73;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 9.5pt;
+      color: #003B73;
+    }
+  }
+  @page :first {
+    margin: 22mm 23mm 22mm 23mm;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 11.4pt;
+    line-height: 1.18;
+    color: #1F2937;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Cover Page */
+  .cover-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 248mm;
+  }
+  .cover-logo {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4mm;
+  }
+  .cover-logo img {
+    height: 28mm;
+    width: auto;
+  }
+  .cover-title-block {
+    margin-top: 22mm;
+    margin-bottom: auto;
+    border-left: 4.5pt solid #003B73;
+    padding-left: 14pt;
+  }
+  .cover-kicker {
+    font-size: 10.5pt;
+    font-weight: 700;
+    letter-spacing: 1.2pt;
+    color: #176B67;
+    text-transform: uppercase;
+    margin-bottom: 10pt;
+  }
+  .cover-title {
+    font-size: 20.5pt;
+    font-weight: 700;
+    color: #003B73;
+    line-height: 1.26;
+    text-align: left;
+    margin: 0;
+  }
+  .cover-subtitle {
+    margin-top: 10pt;
+    font-size: 11.5pt;
+    color: #2C3E50;
+    text-align: left;
+  }
+  .cover-meta {
+    margin-bottom: 16mm;
+    padding-top: 12pt;
+    border-top: 1pt solid #CBD5E1;
+  }
+  .cover-meta table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12pt;
+  }
+  .cover-meta td {
+    padding: 4.5pt 4pt;
+    vertical-align: top;
+    border: none;
+  }
+  .cover-meta td.lbl {
+    width: 32%;
+    color: #2C3E50;
+    font-weight: 600;
+  }
+  .cover-meta td.sep {
+    width: 4%;
+    color: #003B73;
+    font-weight: 700;
+  }
+  .cover-meta td.val {
+    color: #003B73;
+    font-weight: 700;
+  }
+  .cover-meta .spacer-row td { height: 9pt; }
+
+  /* Headings */
+  h1 {
+    font-size: 15.5pt;
+    font-weight: 700;
+    color: #003B73;
+    margin: 14pt 0 7pt 0;
+    padding-bottom: 3pt;
+    border-bottom: 1.4pt solid #003B73;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h2 {
+    font-size: 12.6pt;
+    font-weight: 700;
+    color: #176B67;
+    margin: 11pt 0 5pt 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 11.2pt;
+    font-weight: 700;
+    color: #2C3E50;
+    margin: 8pt 0 3pt 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  p {
+    text-align: justify;
+    margin: 0 0 6.5pt 0;
+    orphans: 3;
+    widows: 3;
+  }
+  ul, ol {
+    margin: 3pt 0 7pt 0;
+    padding-left: 18pt;
+  }
+  li {
+    text-align: justify;
+    margin-bottom: 2.5pt;
+  }
+
+  /* TOC / LOF / LOT */
+  .page-break { page-break-before: always; break-before: page; }
+  .toc-title {
+    font-size: 15.5pt;
+    font-weight: 700;
+    color: #003B73;
+    margin: 0 0 10pt 0;
+    border-bottom: 1.4pt solid #003B73;
+    padding-bottom: 3pt;
+  }
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    text-decoration: none;
+    color: #1F2937;
+    margin: 2.4pt 0;
+    line-height: 1.25;
+  }
+  .toc-item.toc-l0 { font-weight: 700; color: #003B73; font-size: 10.6pt; margin-top: 3.6pt; }
+  .toc-item.toc-l1 { font-weight: 700; color: #1E293B; font-size: 10.8pt; margin-top: 5.5pt; }
+  .toc-item.toc-l2 { font-weight: 400; color: #334155; font-size: 10.2pt; padding-left: 14pt; }
+  .toc-label { flex-shrink: 0; max-width: 87%; }
+  .toc-dots {
+    flex-grow: 1;
+    border-bottom: 1pt dotted #94A3B8;
+    margin: 0 5pt;
+    position: relative;
+    top: -2pt;
+  }
+  .toc-page {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #003B73;
+    min-width: 16pt;
+    text-align: right;
+  }
+
+  /* Equations */
+  .eq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 7pt 0;
+    padding: 5pt 8pt;
+    background: #F8FAFC;
+    border-left: 2.5pt solid #003B73;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .eq-center {
+    flex: 1;
+    text-align: center;
+    font-family: "Cambria Math", Cambria, "Times New Roman", serif;
+    font-size: 11.4pt;
+    color: #0F172A;
+  }
+  .eq-num {
+    width: 30pt;
+    text-align: right;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #003B73;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2pt;
+    font-size: 0.92em;
+  }
+  .frac .num {
+    border-bottom: 0.8pt solid #0F172A;
+    padding: 0 3pt 1pt 3pt;
+    line-height: 1.05;
+  }
+  .frac .den {
+    padding: 1pt 3pt 0 3pt;
+    line-height: 1.05;
+  }
+
+  /* Figures */
+  figure.fig-wrap {
+    margin: 9pt 0 10pt 0;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .fig-media {
+    text-align: center;
+  }
+  .fig-media svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border: 0.6pt solid #E2E8F0;
+    border-radius: 3pt;
+  }
+  .fig-media img {
+    max-width: 96%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border: 0.8pt solid #CBD5E1;
+    border-radius: 4pt;
+  }
+  figcaption {
+    margin-top: 4pt;
+    font-size: 9.8pt;
+    color: #2C3E50;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Tables */
+  .table-wrap {
+    margin: 8pt 0 10pt 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 9.9pt;
+    font-weight: 700;
+    color: #003B73;
+    margin-bottom: 4pt;
+    text-align: left;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.1pt;
+    line-height: 1.25;
+  }
+  table.data-table th {
+    background: #003B73;
+    color: #FFFFFF;
+    font-weight: 700;
+    padding: 5pt 5.5pt;
+    border: 0.6pt solid #003B73;
+    text-align: left;
+  }
+  table.data-table td {
+    padding: 4.5pt 5.5pt;
+    border: 0.5pt solid #CBD5E1;
+    vertical-align: top;
+    color: #1E293B;
+  }
+  table.data-table tr:nth-child(even) td {
+    background: #F8FAFC;
+  }
+  .tr { text-align: right; font-variant-numeric: tabular-nums; }
+  .tc { text-align: center; }
+  .badge-done {
+    display: inline-block;
+    background: #E6F4F1;
+    color: #176B67;
+    font-weight: 700;
+    font-size: 8.3pt;
+    padding: 1.2pt 5pt;
+    border-radius: 3pt;
+  }
+  .badge-next {
+    display: inline-block;
+    background: #FEF3E2;
+    color: #9A5B13;
+    font-weight: 700;
+    font-size: 8.3pt;
+    padding: 1.2pt 5pt;
+    border-radius: 3pt;
+  }
+
+  /* Callout Boxes */
+  .callout {
+    background: #EFF4FA;
+    border-left: 3.5pt solid #003B73;
+    padding: 7pt 10pt;
+    margin: 7pt 0 9pt 0;
+    font-size: 10.3pt;
+    line-height: 1.25;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .callout.warn {
+    background: #FDF7EC;
+    border-left-color: #C9821E;
+  }
+  .callout.teal {
+    background: #EDF6F5;
+    border-left-color: #176B67;
+  }
+
+  /* Code Blocks (EK-1) */
+  pre.code-box {
+    background: #F8FAFC;
+    border: 0.7pt solid #CBD5E1;
+    border-left: 3pt solid #176B67;
+    padding: 7pt 9pt;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.1pt;
+    line-height: 1.32;
+    color: #1E293B;
+    white-space: pre-wrap;
+    margin: 5pt 0 8pt 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* References */
+  .ref-item {
+    padding-left: 18pt;
+    text-indent: -18pt;
+    margin-bottom: 2.8pt;
+    font-size: 9.2pt;
+    line-height: 1.18;
+    text-align: justify;
+  }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 0.91em; }
+  .qr-box {
+    display: flex;
+    align-items: center;
+    gap: 12pt;
+    border: 0.8pt solid #CBD5E1;
+    border-radius: 5pt;
+    padding: 7pt 10pt;
+    background: #F8FAFC;
+    margin-top: 8pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .qr-box img { width: 22mm; height: 22mm; }
+</style>
+</head>
+<body>
+
+<!-- ==================== KAPAK ==================== -->
+<section class="cover-page">
+  <div class="cover-logo">
+    <img src="file:///C:/Users/HP/OneDrive/Masa%C3%BCst%C3%BC/MAT4902_Karar_Destek_Sistemi/_build/itu_logo.png" alt="İTÜ Logosu">
+  </div>
+
+  <div class="cover-title-block">
+    <div class="cover-kicker">İstanbul Teknik Üniversitesi · Fen-Edebiyat Fakültesi · Matematik Mühendisliği Bölümü</div>
+    <h1 class="cover-title" style="border:none; margin:0; padding:0;">Emtia Piyasalarında Belirsizlik ve Tedarik Riskleri Altında Dinamik Envanter Optimizasyonu: Web Tabanlı Bir Karar Destek Sistemi (DSS)</h1>
+    <div class="cover-subtitle">Stokastik Monte Carlo Simülasyonu, Kalın Kuyruklu Şoklar (Student-t) ve Mean–CVaR Optimizasyonu</div>
+  </div>
+
+  <div class="cover-meta">
+    <table>
+      <tr><td class="lbl">Hazırlayan</td><td class="sep">:</td><td class="val">EFE BAHAR</td></tr>
+      <tr><td class="lbl">Öğrenci No</td><td class="sep">:</td><td class="val">090220318</td></tr>
+      <tr><td class="lbl">Teslim Tarihi</td><td class="sep">:</td><td class="val">03.01.2027</td></tr>
+      <tr class="spacer-row"><td colspan="3"></td></tr>
+      <tr><td class="lbl">Ders</td><td class="sep">:</td><td class="val">MAT 4902 (Tasarım Projesi II)</td></tr>
+      <tr><td class="lbl">Danışman</td><td class="sep">:</td><td class="val">PROF. DR. FATMA ÖZDEMİR</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== İÇİNDEKİLER ==================== -->
+<section>
+  <div class="toc-title">İçindekiler Tablosu</div>
+  <a class="toc-item toc-l0" href="#lof"><span class="toc-label">Şekiller Tablosu</span><span class="toc-dots"></span><span class="toc-page">3</span></a>
+<a class="toc-item toc-l0" href="#lot"><span class="toc-label">Tablolar Listesi</span><span class="toc-dots"></span><span class="toc-page">3</span></a>
+<a class="toc-item toc-l1" href="#sec-1"><span class="toc-label">1. Giriş</span><span class="toc-dots"></span><span class="toc-page">4</span></a>
+<a class="toc-item toc-l2" href="#sec-1-1"><span class="toc-label">1.1 Problem Tanımı ve Motivasyon</span><span class="toc-dots"></span><span class="toc-page">4</span></a>
+<a class="toc-item toc-l2" href="#sec-1-2"><span class="toc-label">1.2 MAT 4901’den MAT 4902’ye Süreklilik ve Dönüşüm</span><span class="toc-dots"></span><span class="toc-page">4</span></a>
+<a class="toc-item toc-l2" href="#sec-1-3"><span class="toc-label">1.3 Veri Özeti, Yöntem ve Rapor Akışı</span><span class="toc-dots"></span><span class="toc-page">5</span></a>
+<a class="toc-item toc-l1" href="#sec-2"><span class="toc-label">2. Kuramsal Çerçeve ve Matematiksel Model</span><span class="toc-dots"></span><span class="toc-page">6</span></a>
+<a class="toc-item toc-l2" href="#sec-2-1"><span class="toc-label">2.1 Klasik EOQ Yaklaşımı ve Stokastik Değişkenler</span><span class="toc-dots"></span><span class="toc-page">6</span></a>
+<a class="toc-item toc-l2" href="#sec-2-2"><span class="toc-label">2.2 Toplam Maliyet Fonksiyonu ve Risk Ölçütleri</span><span class="toc-dots"></span><span class="toc-page">6</span></a>
+<a class="toc-item toc-l2" href="#sec-2-3"><span class="toc-label">2.3 Mean–CVaR Amaç Fonksiyonu ve Karşılaştırma Metrikleri</span><span class="toc-dots"></span><span class="toc-page">7</span></a>
+<a class="toc-item toc-l2" href="#sec-2-4"><span class="toc-label">2.4 Analitik Değişmezlik: α = 0 ve α &gt; 0 Davranışı</span><span class="toc-dots"></span><span class="toc-page">7</span></a>
+<a class="toc-item toc-l1" href="#sec-3"><span class="toc-label">3. Sistem Mimarisi, Veri Hattı ve Doğrulama</span><span class="toc-dots"></span><span class="toc-page">8</span></a>
+<a class="toc-item toc-l2" href="#sec-3-1"><span class="toc-label">3.1 Dört Katmanlı Mimari ve Güvenli Fallback Akışı</span><span class="toc-dots"></span><span class="toc-page">8</span></a>
+<a class="toc-item toc-l2" href="#sec-3-2"><span class="toc-label">3.2 Sayısal Mühendislik ve Algoritmik Kararlar</span><span class="toc-dots"></span><span class="toc-page">8</span></a>
+<a class="toc-item toc-l2" href="#sec-3-3"><span class="toc-label">3.3 Birim/Arayüz Doğrulaması ve Çalışma Süresi Ölçümü</span><span class="toc-dots"></span><span class="toc-page">9</span></a>
+<a class="toc-item toc-l1" href="#sec-4"><span class="toc-label">4. Deneysel Bulgular ve Senaryo Analizi</span><span class="toc-dots"></span><span class="toc-page">11</span></a>
+<a class="toc-item toc-l2" href="#sec-4-1"><span class="toc-label">4.1 Piyasa Verisi ve Üç Hazır Senaryonun Karşılaştırılması</span><span class="toc-dots"></span><span class="toc-page">11</span></a>
+<a class="toc-item toc-l2" href="#sec-4-2"><span class="toc-label">4.2 Baz Piyasa, Kriz ve Riskten Kaçınan Yönetim Analizi</span><span class="toc-dots"></span><span class="toc-page">12</span></a>
+<a class="toc-item toc-l2" href="#sec-4-3"><span class="toc-label">4.3 Teslimat Gecikmesi Stres Analizi</span><span class="toc-dots"></span><span class="toc-page">13</span></a>
+<a class="toc-item toc-l2" href="#sec-4-4"><span class="toc-label">4.4 Canlı Web Uygulaması Arayüz Doğrulaması</span><span class="toc-dots"></span><span class="toc-page">14</span></a>
+<a class="toc-item toc-l1" href="#sec-5"><span class="toc-label">5. Sonuçlar, Kısıtlar ve Gelecek Çalışmalar</span><span class="toc-dots"></span><span class="toc-page">15</span></a>
+<a class="toc-item toc-l2" href="#sec-5-1"><span class="toc-label">5.1 Genel Değerlendirme ve Uygulama Alanları</span><span class="toc-dots"></span><span class="toc-page">15</span></a>
+<a class="toc-item toc-l2" href="#sec-5-2"><span class="toc-label">5.2 Model Kısıtları ve Gelecek Çalışma Önerileri</span><span class="toc-dots"></span><span class="toc-page">15</span></a>
+<a class="toc-item toc-l1" href="#sec-6"><span class="toc-label">6. Kaynaklar</span><span class="toc-dots"></span><span class="toc-page">15</span></a>
+<a class="toc-item toc-l1" href="#sec-ek1"><span class="toc-label">EK-1: Çekirdek Algoritma Özeti ve Erişim Bilgileri</span><span class="toc-dots"></span><span class="toc-page">16</span></a>
+</section>
+
+<!-- ==================== ŞEKİLLER & TABLOLAR LİSTESİ ==================== -->
+<section class="page-break">
+  <div class="toc-title" id="lof">Şekiller Tablosu</div>
+  <a class="toc-item toc-l0" href="#fig-1"><span class="toc-label">Şekil 1: Dört katmanlı sistem mimarisi ve veri fallback akış diyagramı</span><span class="toc-dots"></span><span class="toc-page">8</span></a>
+<a class="toc-item toc-l0" href="#fig-2"><span class="toc-label">Şekil 2: Tarihsel aylık alüminyum fiyat serisi (USD/ton) ve ortalama çizgisi</span><span class="toc-dots"></span><span class="toc-page">11</span></a>
+<a class="toc-item toc-l0" href="#fig-3"><span class="toc-label">Şekil 3: Baz Piyasa Senaryosu maliyet eğrisi ve risk dağılımı</span><span class="toc-dots"></span><span class="toc-page">12</span></a>
+<a class="toc-item toc-l0" href="#fig-4"><span class="toc-label">Şekil 4: Kriz / Kalın Kuyruk Senaryosu maliyet eğrisi ve kalın kuyruk histogramı</span><span class="toc-dots"></span><span class="toc-page">12</span></a>
+<a class="toc-item toc-l0" href="#fig-5"><span class="toc-label">Şekil 5: Riskten Kaçınan Yönetim (α = 0,50) E[TC(Q)] ve J(Q) ayrışması</span><span class="toc-dots"></span><span class="toc-page">13</span></a>
+<a class="toc-item toc-l0" href="#fig-6"><span class="toc-label">Şekil 6: Beş seviyeli teslimat gecikmesi stres analizi ve çift eksenli Q*–CVaR grafiği</span><span class="toc-dots"></span><span class="toc-page">13</span></a>
+<a class="toc-item toc-l0" href="#fig-7"><span class="toc-label">Şekil 7: Canlı Streamlit web uygulamasının 18.12.2026 tarihli arşiv görüntüsü (Riskten Kaçınan Yönetim)</span><span class="toc-dots"></span><span class="toc-page">14</span></a>
+
+  <div class="toc-title" id="lot" style="margin-top:22pt;">Tablolar Listesi</div>
+  <a class="toc-item toc-l0" href="#tab-1"><span class="toc-label">Tablo 1: MAT 4901’den MAT 4902’ye dönüşüm ve Bölüm 5.1 önerilerinin durumu</span><span class="toc-dots"></span><span class="toc-page">4</span></a>
+<a class="toc-item toc-l0" href="#tab-2"><span class="toc-label">Tablo 2: Model parametreleri ve üç hazır senaryo tanımı (BASE_DEFAULTS)</span><span class="toc-dots"></span><span class="toc-page">9</span></a>
+<a class="toc-item toc-l0" href="#tab-3"><span class="toc-label">Tablo 3: Otomatik doğrulama testleri (pytest -v) ve çalışma süresi özeti</span><span class="toc-dots"></span><span class="toc-page">10</span></a>
+<a class="toc-item toc-l0" href="#tab-4"><span class="toc-label">Tablo 4: Üç hazır senaryonun optimizasyon ve kuyruk riski karşılaştırması</span><span class="toc-dots"></span><span class="toc-page">11</span></a>
+<a class="toc-item toc-l0" href="#tab-5"><span class="toc-label">Tablo 5: Beş seviyeli teslimat gecikmesi stres analizi sonuçları</span><span class="toc-dots"></span><span class="toc-page">13</span></a>
+
+  <div class="callout" style="margin-top:24pt;">
+    <strong>Tek Kaynak Gerçeklik (SSOT) ve Veri Şeffaflığı Notu:</strong> Yerel deneyin sayısal sonuçları,
+    tabloları, grafikleri (Şekil 2–6), çalışma süresi ölçümleri ve otomatik doğrulama özeti aynı çalıştırmadan üretilen
+    <span class="mono">_build/results.json</span> çıktısına dayanmaktadır (Çalıştırma tarihi: 19.12.2026,
+    <span class="mono">seed=42</span>, <span class="mono">N=10.000</span>).
+    Yahoo Finance kaynağından kullanılabilir veri alınamadığı için <span class="mono">data_loader.py</span> 36 aylık yerel USD/ton referans serisine geçmiştir (2023-12-31 – 2026-11-30, son fiyat: $2.550,00/ton). Bu seri resmi LME veya TÜİK verisi değildir. Şekil 7, <span class="mono">18.12.2026</span> tarihli canlı arayüz
+    görüntüsüdür; içindeki piyasa fiyatı ve KPI'lar o tarihteki anlık görüntüye aittir, yerel deney SSOT'una dahil
+    değildir ve güncel canlı değer olarak yorumlanmamalıdır.
+  </div>
+</section>
+
+<!-- ==================== BÖLÜM 1: GİRİŞ ==================== -->
+<section class="page-break">
+  <h1 id="sec-1">1. Giriş</h1>
+
+  <h2 id="sec-1-1">1.1 Problem Tanımı ve Motivasyon</h2>
+  <p>
+    Endüstriyel üretim işletmelerinde hammadde envanter yönetimi; talep dalgalanmaları, küresel emtia fiyat oynaklığı
+    ve uluslararası tedarik zincirindeki teslimat gecikmelerinin eşzamanlı etkisi altında yürütülen kritik bir karar
+    problemidir. Alüminyum gibi küresel vadeli piyasalarda fiyatlanan yüksek birim maliyetli girdilerde, klasik
+    deterministik modeller (örneğin Ekonomik Sipariş Miktarı — EOQ) sabit talep, sabit birim fiyat ve sıfır/sabit
+    teslimat süresi varsayımları nedeniyle gerçek dünyadaki kuyruk risklerini (<em>tail risk</em>) ve stoksuzluk
+    maliyetlerini sistematik olarak eksik değerlendirmektedir [1, 2].
+  </p>
+  <p>
+    Bu tasarım projesinin temel amacı, talep (<span class="mono">D</span>), aylık emtia fiyat değişim oranı
+    (<span class="mono">i</span>) ve stokastik teslimat süresi (<span class="mono">L</span>) belirsizlikleri altında
+    yalnızca beklenen toplam maliyeti değil, en kötü %5 senaryonun ortalama maliyeti olan Koşullu Riske Maruz Değer
+    (<span class="mono">CVaR %95</span>) ölçütünü de optimize eden web tabanlı bir Karar Destek Sistemi (DSS)
+    geliştirmektir. Böylece karar verici, beklenen maliyet ile kuyruk riski arasındaki ödünleşimi riskten kaçınma
+    parametresi (<span class="mono">α ∈ [0, 1]</span>) üzerinden doğrudan yönetebilmektedir.
+  </p>
+
+  <h2 id="sec-1-2">1.2 MAT 4901’den MAT 4902’ye Süreklilik ve Dönüşüm</h2>
+  <p>
+    Bu çalışma, MAT 4901 (Tasarım Projesi I) kapsamında 14.06.2026 tarihinde tamamlanan
+    <em>“Belirsizlik ve Enflasyon Altında Maliyet Minimizasyonu: Monte Carlo Simülasyonu Uygulaması”</em> başlıklı
+    çalışmanın doğrudan devamı ve mühendislik düzeyinde genişletilmiş hâlidir [3]. İlk aşamada MATLAB R2026a ortamında,
+    TL bazlı ve sabit teslimat süreli temel bir model kurulmuş (<span class="mono">P₀ = 1.000 TL</span>,
+    <span class="mono">μ<sub>D</sub> = 500</span>, <span class="mono">σ<sub>D</sub> = 50</span>,
+    <span class="mono">μ<sub>i</sub> = 0,03</span>, <span class="mono">σ<sub>i</sub> = 0,01</span>,
+    <span class="mono">K = 5.000 TL</span>, <span class="mono">h = 50 TL/ay</span>, <span class="mono">N = 10.000</span>,
+    <span class="mono">seed = 42</span>, <span class="mono">Q ∈ {100, 150, …, 2.000}</span>) ve optimum sipariş miktarı
+    <span class="mono">Q* = 300 birim</span> ile minimum beklenen maliyet <span class="mono">529.903,80 TL</span> olarak
+    bulunmuştur. Tablo 1, iki proje arasındaki yapısal dönüşümü ve MAT 4901 Bölüm 5.1’de önerilen dört geliştirme
+    başlığının güncel durumunu özetlemektedir.
+  </p>
+
+  <div class="table-wrap" id="tab-1">
+    <div class="table-caption">Tablo 1: MAT 4901’den MAT 4902’ye dönüşüm ve Bölüm 5.1 önerilerinin durumu</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Boyut / Öneri</th>
+          <th style="width:31%;">MAT 4901 (14.06.2026)</th>
+          <th style="width:31%;">MAT 4902 (03.01.2027)</th>
+          <th style="width:14%;" class="tc">Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Yazılım ve Mimari</strong></td>
+          <td>Tek dosyalı MATLAB R2026a betiği</td>
+          <td>4 katmanlı Python / Streamlit web DSS</td>
+          <td class="tc"><span class="badge-done">Tamamlandı</span></td>
+        </tr>
+        <tr>
+          <td><strong>Para Birimi ve Veri</strong></td>
+          <td>Statik TL parametreler (P₀ = 1.000 TL)</td>
+          <td>USD/ton; ALI=F canlı veri + 36 ay fallback</td>
+          <td class="tc"><span class="badge-done">Tamamlandı</span></td>
+        </tr>
+        <tr>
+          <td><strong>Amaç Fonksiyonu</strong></td>
+          <td>Yalnızca E[TC(Q)] minimizasyonu</td>
+          <td>Mean–CVaR (%95) çok amaçlı optimizasyon</td>
+          <td class="tc"><span class="badge-done">Tamamlandı</span></td>
+        </tr>
+        <tr>
+          <td><strong>Stokastik Teslimat Süresi</strong></td>
+          <td>Öneri (sabit/deterministik teslimat)</td>
+          <td>Ters-CDF Poisson L ve 5 seviyeli stres testi</td>
+          <td class="tc"><span class="badge-done">Tamamlandı</span></td>
+        </tr>
+        <tr>
+          <td><strong>Kalın Kuyruklu Dağılım</strong></td>
+          <td>Öneri (yalnızca Normal şoklar)</td>
+          <td>Varyans normalize Student-t (df = 5)</td>
+          <td class="tc"><span class="badge-done">Tamamlandı</span></td>
+        </tr>
+        <tr>
+          <td><strong>ML / LSTM Tahmini</strong></td>
+          <td>Öneri (dinamik μ ve σ tahmini)</td>
+          <td>Kapsam dışı; gelecek çalışmaya bırakıldı</td>
+          <td class="tc"><span class="badge-next">Gelecek</span></td>
+        </tr>
+        <tr>
+          <td><strong>Çoklu Hammadde / GA–PSO</strong></td>
+          <td>Öneri (bütçe/depo kısıtlı optimizasyon)</td>
+          <td>Kapsam dışı; gelecek çalışmaya bırakıldı</td>
+          <td class="tc"><span class="badge-next">Gelecek</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sec-1-3">1.3 Veri Özeti, Yöntem ve Rapor Akışı</h2>
+  <p>
+    Geliştirilen sistem, canlı erişim bulunduğunda Yahoo Finance üzerinden <span class="mono">ALI=F</span> COMEX
+    alüminyum vadeli sözleşmesinin son 5 yıllık aylık kapanış fiyatlarını (USD/ton) çekmekte; ağ veya sağlayıcı
+    hatalarında otomatik olarak açıklamalı 36 aylık yerel referans seriye düşmektedir [4, 5]. Sayısal motor,
+    ortak rastgele sayılar (CRN, <span class="mono">seed=42</span>) ile
+    <span class="mono">N = 10.000</span>
+    senaryoyu vektörize NumPy matris işlemleriyle değerlendirmekte ve <span class="mono">O(N)</span> karmaşıklıktaki
+    <span class="mono">np.partition</span> yöntemiyle <span class="mono">CVaR %95</span> hesabını gerçekleştirmektedir [6].
+  </p>
+  <p>
+    Raporun kalan bölümleri şu şekilde düzenlenmiştir: Bölüm 2’de kuramsal çerçeve, matematiksel model ve
+    <span class="mono">α = 0</span> değişmezliğinin analitik açıklaması sunulmaktadır. Bölüm 3’te dört katmanlı
+    yazılım mimarisi, veri fallback hattı, sayısal mühendislik çözümleri ve <span class="mono">pytest</span>
+    doğrulama sonuçları aktarılmaktadır. Bölüm 4’te deneysel bulgular, üç hazır senaryo karşılaştırması ve beş
+    seviyeli teslimat gecikmesi stres analizi incelenmektedir. Bölüm 5 sonuçlar, kısıtlar ve gelecek çalışmaları;
+    Bölüm 6 doğrulanmış kaynakları; EK-1 ise çekirdek algoritma özetini içermektedir.
+  </p>
+</section>
+
+<!-- ==================== BÖLÜM 2: KURAMSAL ÇERÇEVE ==================== -->
+<section class="page-break">
+  <h1 id="sec-2">2. Kuramsal Çerçeve ve Matematiksel Model</h1>
+
+  <h2 id="sec-2-1">2.1 Klasik EOQ Yaklaşımı ve Stokastik Değişkenler</h2>
+  <p>
+    Klasik Ekonomik Sipariş Miktarı (EOQ) modeli, sipariş verme maliyeti ile elde tutma maliyetini dengeleyerek
+    deterministik ortamda kapalı formda optimum sipariş miktarını verir [1]. Ortalama aylık talep
+    <span class="mono">μ<sub>D</sub></span>, sabit sipariş maliyeti <span class="mono">K</span> ve birim elde tutma
+    maliyeti <span class="mono">h &gt; 0</span> olmak üzere referans EOQ değeri Denklem (1)’deki gibidir:
+  </p>
+  <div class="eq-row" id="eq-1"><div class="eq-center">EOQ &nbsp;=&nbsp; &radic;<span style="border-top:0.8pt solid #0F172A; padding:1pt 3pt;"><span class="frac"><span class="num">2 K &mu;<sub>D</sub></span><span class="den">h</span></span></span></div><div class="eq-num">(1)</div></div>
+  <p>
+    Ancak emtia piyasalarında talep, fiyat ve teslimat süresi aynı anda rassal davranış sergilemektedir.
+    <span class="mono">simulation_engine.py</span> içinde tanımlanan stokastik değişkenler ve destek koşulları
+    Denklem (2), Denklem (3) ve Denklem (4)’te verilmiştir. Fiziksel anlamı korumak amacıyla talep sıfırın altında,
+    enflasyon şoku ise aşırı negatif uçlarda (<span class="mono">-%95</span>) kırpılmaktadır:
+  </p>
+  <div class="eq-row" id="eq-2"><div class="eq-center">D &nbsp;=&nbsp; max(0,&nbsp; &mu;<sub>D</sub> + &sigma;<sub>D</sub> Z<sub>D</sub>), &nbsp;&nbsp;&nbsp; Z<sub>D</sub> ~ N(0, 1)</div><div class="eq-num">(2)</div></div>
+  <div class="eq-row" id="eq-3"><div class="eq-center">i &nbsp;=&nbsp; max(&minus;0,95,&nbsp; &mu;<sub>i</sub> + &sigma;<sub>i</sub> &epsilon;), &nbsp;&nbsp;&nbsp; &epsilon; ~ N(0, 1) &nbsp;veya&nbsp; &epsilon; = &radic;<span style="border-top:0.8pt solid #0F172A; padding:0 2pt;">3/5</span> &middot; t<sub>5</sub></div><div class="eq-num">(3)</div></div>
+  <div class="eq-row" id="eq-4"><div class="eq-center">L ~ Poisson(&lambda;<sub>L</sub>), &nbsp;&nbsp;&nbsp; L<sub>D</sub> &nbsp;=&nbsp; D &middot; <span class="frac"><span class="num">L</span><span class="den">30</span></span></div><div class="eq-num">(4)</div></div>
+  <p>
+    Denklem (3)’teki Student-t dağılımı (<span class="mono">df = 5</span>), standart t değişkeninin varyansı
+    <span class="mono">df / (df &minus; 2) = 5/3</span> olduğundan, <span class="mono">&radic;(3/5)</span> katsayısıyla
+    ölçeklenerek birim varyanslı (<span class="mono">Var(&epsilon;) = 1</span>) hâle getirilmiştir. Böylece Normal ve
+    Student-t senaryoları aynı <span class="mono">σ<sub>i</sub></span> parametresi altında adil biçimde
+    karşılaştırılabilmektedir; aradaki tek fark basıklık (<em>kurtosis</em>) ve aşırı uç olayların olasılığıdır.
+    Denklem (4)’teki <span class="mono">L<sub>D</sub></span>, teslimat süresi boyunca oluşan talep miktarını
+    (ton cinsinden) temsil eder.
+  </p>
+
+  <h2 id="sec-2-2">2.2 Toplam Maliyet Fonksiyonu ve Risk Ölçütleri</h2>
+  <p>
+    Herhangi bir aday sipariş miktarı <span class="mono">Q &gt; 0</span> için bir senaryoda gerçekleşen toplam maliyet;
+    satın alma, elde tutma, sabit sipariş ve stoksuzluk ceza maliyetlerinin toplamından oluşur (Denklem (5)):
+  </p>
+  <div class="eq-row" id="eq-5"><div class="eq-center">TC(Q) &nbsp;=&nbsp; P<sub>0</sub>(1 + i)D &nbsp;+&nbsp; h <span class="frac"><span class="num">Q</span><span class="den">2</span></span> &nbsp;+&nbsp; K <span class="frac"><span class="num">D</span><span class="den">Q</span></span> &nbsp;+&nbsp; c<sub>s</sub> max(0,&nbsp; L<sub>D</sub> &minus; Q)</div><div class="eq-num">(5)</div></div>
+  <p>
+    Burada <span class="mono">P<sub>0</sub></span> güncel alüminyum birim fiyatı (USD/ton) ve
+    <span class="mono">c<sub>s</sub></span> birim stoksuzluk ceza maliyetidir (USD/ton). Gerçekleşen maliyet
+    dağılımının sağ kuyruğunu (yüksek maliyetli kötü senaryoları) ölçmek için %95 güven düzeyinde Riske Maruz
+    Değer (<span class="mono">VaR<sub>95</sub></span>) ve Koşullu Riske Maruz Değer (<span class="mono">CVaR<sub>95</sub></span>)
+    Denklem (6) ve (7) ile hesaplanmaktadır [7]:
+  </p>
+  <div class="eq-row" id="eq-6"><div class="eq-center">VaR<sub>95</sub>(Q) &nbsp;=&nbsp; inf { x &isin; &Ropf; : P(TC(Q) &le; x) &ge; 0,95 }</div><div class="eq-num">(6)</div></div>
+  <div class="eq-row" id="eq-7"><div class="eq-center">CVaR<sub>95</sub>(Q) &nbsp;=&nbsp; E[ TC(Q) &nbsp;|&nbsp; TC(Q) &ge; VaR<sub>95</sub>(Q) ] &nbsp;&approx;&nbsp; <span class="frac"><span class="num">1</span><span class="den">k</span></span> &sum;<sub>m=1..k</sub> TC<sub>(N&minus;k+m)</sub>(Q)</div><div class="eq-num">(7)</div></div>
+  <p>
+    Denklem (7)’de <span class="mono">k = &lceil;0,05 &middot; N&rceil;</span> en kötü %5 senaryo sayısını,
+    <span class="mono">TC<sub>(j)</sub></span> ise küçükten büyüğe sıralanmış senaryo maliyetlerini göstermektedir.
+    Alt-toplamsallık ve konvekslik özelliklerine sahip olan <span class="mono">CVaR<sub>95</sub></span>, tutarlı
+    (<em>coherent</em>) bir risk ölçütüdür ve VaR’ın göz ardı ettiği kuyruk şiddetini doğrudan yakalamaktadır [7].
+  </p>
+
+  <h2 id="sec-2-3">2.3 Mean–CVaR Amaç Fonksiyonu ve Karşılaştırma Metrikleri</h2>
+  <p>
+    Karar vericinin riskten kaçınma tercihini <span class="mono">α ∈ [0, 1]</span> ile modelleyen Mean–CVaR amaç
+    fonksiyonu <span class="mono">J(Q)</span> ve optimum sipariş miktarı <span class="mono">Q*</span> Denklem (8)’de
+    tanımlanmıştır:
+  </p>
+  <div class="eq-row" id="eq-8"><div class="eq-center">J(Q) &nbsp;=&nbsp; (1 &minus; &alpha;) E[TC(Q)] &nbsp;+&nbsp; &alpha; &middot; CVaR<sub>95</sub>(Q), &nbsp;&nbsp;&nbsp; Q* &nbsp;=&nbsp; arg min<sub>Q &isin; G</sub> J(Q)</div><div class="eq-num">(8)</div></div>
+  <p>
+    Model ayrıca klasik EOQ ile stokastik optimizasyon arasındaki karar kalitesini ölçmek amacıyla iki yardımcı
+    metrik raporlar: (i) <strong>EOQ Maliyet Farkı</strong> =
+    <span class="mono">E[TC(EOQ)] &minus; E[TC(Q*)]</span> (pozitif değer stokastik politikanın tasarrufunu
+    gösterir) ve (ii) <strong>Risk Primi</strong> =
+    <span class="mono">J(Q*) &minus; E[TC(Q*)] = α (CVaR<sub>95</sub>(Q*) &minus; E[TC(Q*)])</span>.
+  </p>
+
+  <h2 id="sec-2-4">2.4 Analitik Değişmezlik: α = 0 ve α > 0 Davranışı</h2>
+  <div class="callout teal">
+    <strong>Kritik Analitik Bulgu:</strong> <span class="mono">α = 0</span> seçildiğinde amaç fonksiyonu
+    <span class="mono">J(Q) = E[TC(Q)]</span> olur. Denklem (5)’in beklenen değeri alındığında,
+    <span class="mono">E[P<sub>0</sub>(1 + i)D]</span> terimi karar değişkeni <span class="mono">Q</span>’dan
+    <strong>tamamen bağımsızdır</strong>. Bu nedenle <span class="mono">∂E[TC(Q)]/∂Q</span> türevi ne başlangıç
+    fiyatı <span class="mono">P<sub>0</sub></span>’a, ne beklenen enflasyon <span class="mono">μ<sub>i</sub></span>’ye,
+    ne de enflasyon şokunun dağılımına (Normal vs. Student-t) bağlıdır. Sonuç olarak <span class="mono">α = 0</span>
+    iken enflasyon şoku ve kalın kuyruk <strong>Q* kararını değiştirmez</strong>; yalnızca toplam bütçe düzeyini ve
+    kuyruk riski ölçütlerini (<span class="mono">VaR<sub>95</sub></span>, <span class="mono">CVaR<sub>95</sub></span>)
+    değiştirir; değişimin yönü ve büyüklüğü dağılıma ve örnekleme bağlıdır. Buna karşılık
+    <span class="mono">α &gt; 0</span> olduğunda <span class="mono">CVaR<sub>95</sub>(Q)</span>
+    terimi senaryo bazında <span class="mono">P<sub>0</sub>(1+i)D</span> ile stoksuzluk cezasının birlikte gerçekleştiği
+    uç kuyruğa ağırlık verdiğinden <span class="mono">Q*</span> kararını değiştirebilir. Etkinin yönü genel olarak
+    önceden belirlenmez; bu deneyde <span class="mono">α = 0,50</span> için optimum miktar Baz Piyasa’ya göre artmıştır.
+  </div>
+  <p>
+    Bu analitik özellik <span class="mono">results.json</span> üzerinde sayısal olarak da doğrulanmıştır: Baz Piyasa
+    parametreleri altında (<span class="mono">α = 0,00</span>), yalnızca enflasyon dağılımı Normal’den Student-t’ye
+    çevrildiğinde optimum sipariş miktarı her iki durumda da birebir
+    <strong>426,67 ton</strong> olarak sabit kalırken,
+    <span class="mono">VaR<sub>95</sub></span> değeri $1.711.716,05’den
+    $1.710.528,85’ye ($-1.187,21 değişim),
+    <span class="mono">CVaR<sub>95</sub></span> değeri ise $1.835.245,97’den
+    $1.839.500,03’ye değişmiştir (fark: $4.254,06). Bu risk ölçülerinin
+    artması analitik olarak garanti edilmez. Fiyat düzeyi değişmezliği ise yalnızca <span class="mono">α = 0</span>
+    için geçerlidir; <span class="mono">α &gt; 0</span> altında kuyruk senaryolarının bileşimi <span class="mono">P₀</span>
+    ile değişebileceğinden, aynı <span class="mono">Q*</span> sonucu ancak ilgili deney için gözlem olarak raporlanabilir.
+  </p>
+</section>
+
+<!-- ==================== BÖLÜM 3: SİSTEM MİMARİSİ ==================== -->
+<section class="page-break">
+  <h1 id="sec-3">3. Sistem Mimarisi, Veri Hattı ve Doğrulama</h1>
+
+  <h2 id="sec-3-1">3.1 Dört Katmanlı Mimari ve Güvenli Fallback Akışı</h2>
+  <p>
+    Proje, bakım kolaylığı, test edilebilirlik ve sunum katmanını hesaplama çekirdeğinden ayırmak amacıyla dört
+    mantıksal katman hâlinde tasarlanmıştır. Şekil 1’de bu katmanların sorumluluk dağılımı ve canlı piyasa verisine
+    erişilemediğinde devreye giren otomatik fallback akışı gösterilmektedir.
+  </p>
+
+  <figure class="fig-wrap" id="fig-1"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="420" fill="#FFFFFF"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2C3E50"/></marker><marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#B83A2D"/></marker><marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#176B67"/></marker></defs>
+<text x="460" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#003B73">MAT 4902 Dört Katmanlı Sistem Mimarisi ve Veri Fallback Akışı</text>
+<rect x="30" y="58" width="195" height="225" rx="8" fill="#EFF4FA" stroke="#003B73" stroke-width="2"/>
+<rect x="30" y="58" width="195" height="52" rx="7" fill="#003B73"/>
+<rect x="30" y="98" width="195" height="12" fill="#003B73"/>
+<text x="127.5" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DCE8F5" letter-spacing="0.8">KATMAN 1</text>
+<text x="127.5" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Arayüz &amp; Senaryo</text>
+<rect x="44" y="120" width="167" height="22" rx="4" fill="#FFFFFF" stroke="#003B73" stroke-width="0.9"/>
+<text x="127.5" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#003B73">app.py</text>
+<text x="42" y="164" font-size="11" fill="#2C3E50">• 3 hazır senaryo ön ayarı</text>
+<text x="42" y="183" font-size="11" fill="#2C3E50">• BASE_DEFAULTS state</text>
+<text x="42" y="202" font-size="11" fill="#2C3E50">• 6 yönetici KPI kartı</text>
+<text x="42" y="221" font-size="11" fill="#2C3E50">• Plotly interaktif grafik</text>
+<text x="42" y="240" font-size="11" fill="#2C3E50">• CSV (UTF-8 BOM) / TXT</text>
+<text x="42" y="259" font-size="11" fill="#2C3E50">• st.cache_data (1 saat)</text>
+<rect x="255" y="58" width="195" height="225" rx="8" fill="#EDF6F5" stroke="#176B67" stroke-width="2"/>
+<rect x="255" y="58" width="195" height="52" rx="7" fill="#176B67"/>
+<rect x="255" y="98" width="195" height="12" fill="#176B67"/>
+<text x="352.5" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DCE8F5" letter-spacing="0.8">KATMAN 2</text>
+<text x="352.5" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Piyasa Verisi Hattı</text>
+<rect x="269" y="120" width="167" height="22" rx="4" fill="#FFFFFF" stroke="#176B67" stroke-width="0.9"/>
+<text x="352.5" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#176B67">data_loader.py</text>
+<text x="267" y="164" font-size="11" fill="#2C3E50">• Yahoo Finance (ALI=F)</text>
+<text x="267" y="183" font-size="11" fill="#2C3E50">• 5 yıllık aylık kapanış</text>
+<text x="267" y="202" font-size="11" fill="#2C3E50">• Getiri (μᵢ) ve oynaklık (σᵢ)</text>
+<text x="267" y="221" font-size="11" fill="#2C3E50">• Geçerlilik doğrulama</text>
+<text x="267" y="240" font-size="11" fill="#2C3E50">• Hata halinde uyarı etiketli geçiş</text>
+<text x="267" y="259" font-size="11" fill="#2C3E50">• 36 ay yerel referans seri</text>
+<rect x="480" y="58" width="195" height="225" rx="8" fill="#F0F4F8" stroke="#476A91" stroke-width="2"/>
+<rect x="480" y="58" width="195" height="52" rx="7" fill="#476A91"/>
+<rect x="480" y="98" width="195" height="12" fill="#476A91"/>
+<text x="577.5" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DCE8F5" letter-spacing="0.8">KATMAN 3</text>
+<text x="577.5" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Stokastik Motor</text>
+<rect x="494" y="120" width="167" height="22" rx="4" fill="#FFFFFF" stroke="#476A91" stroke-width="0.9"/>
+<text x="577.5" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#476A91">simulation_engine.py</text>
+<text x="492" y="164" font-size="11" fill="#2C3E50">• CRN: SeedSequence (4 akış)</text>
+<text x="492" y="183" font-size="11" fill="#2C3E50">• Dinamik build_quantity_grid</text>
+<text x="492" y="202" font-size="11" fill="#2C3E50">• Normal / Student-t (df=5)</text>
+<text x="492" y="221" font-size="11" fill="#2C3E50">• Ters-CDF Poisson L</text>
+<text x="492" y="240" font-size="11" fill="#2C3E50">• Broadcasting maliyet matrisi</text>
+<text x="492" y="259" font-size="11" fill="#2C3E50">• O(N) np.partition CVaR</text>
+<rect x="705" y="58" width="185" height="225" rx="8" fill="#FDF7EC" stroke="#C9821E" stroke-width="2"/>
+<rect x="705" y="58" width="185" height="52" rx="7" fill="#C9821E"/>
+<rect x="705" y="98" width="185" height="12" fill="#C9821E"/>
+<text x="797.5" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DCE8F5" letter-spacing="0.8">KATMAN 4</text>
+<text x="797.5" y="96" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">Doğrulama &amp; Test</text>
+<rect x="719" y="120" width="157" height="22" rx="4" fill="#FFFFFF" stroke="#C9821E" stroke-width="0.9"/>
+<text x="797.5" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#C9821E">test_project / test_app</text>
+<text x="717" y="164" font-size="11" fill="#2C3E50">• pytest: 28/28 geçti</text>
+<text x="717" y="183" font-size="11" fill="#2C3E50">• CRN değişmezlik testi</text>
+<text x="717" y="202" font-size="11" fill="#2C3E50">• MAT 4901 süreklilik testi</text>
+<text x="717" y="221" font-size="11" fill="#2C3E50">• Sınır koşul testleri</text>
+<text x="717" y="240" font-size="11" fill="#2C3E50">• AppTest UI akış testi</text>
+<text x="717" y="259" font-size="11" fill="#2C3E50">• Deterministik state testi</text>
+<line x1="225" y1="150" x2="253" y2="150" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="450" y1="150" x2="478" y2="150" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="675" y1="150" x2="703" y2="150" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="30" y="306" width="860" height="102" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="48" y="326" font-size="12" font-weight="700" fill="#003B73">Veri Yükleme ve Güvenli Fallback Akışı (Kesintisiz Çalışma Garantisi)</text>
+<rect x="48" y="338" width="175" height="44" rx="6" fill="#FFFFFF" stroke="#176B67" stroke-width="1.6"/>
+<text x="135.5" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#176B67">1. Yahoo Finance API</text>
+<text x="135.5" y="372" text-anchor="middle" font-size="10" fill="#2C3E50">ALI=F aylık (period=5y)</text>
+<rect x="268" y="338" width="165" height="44" rx="6" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.6"/>
+<text x="350.5" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#2C3E50">2. Doğrulama</text>
+<text x="350.5" y="372" text-anchor="middle" font-size="10" fill="#2C3E50">Boş / n<3 / P≤0 kontrolü</text>
+<rect x="485" y="338" width="185" height="44" rx="6" fill="#EDF6F5" stroke="#176B67" stroke-width="1.6"/>
+<text x="577.5" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#176B67">3A. Canlı Veri Modu</text>
+<text x="577.5" y="372" text-anchor="middle" font-size="10" fill="#2C3E50">Yeşil bildirim · Canlı P₀</text>
+<rect x="705" y="338" width="170" height="44" rx="6" fill="#FDF2F1" stroke="#B83A2D" stroke-width="1.6"/>
+<text x="790.0" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#B83A2D">3B. Yerel Referans</text>
+<text x="790.0" y="372" text-anchor="middle" font-size="10" fill="#2C3E50">36 ay · Uyarı etiketli</text>
+<line x1="223" y1="360" x2="266" y2="360" stroke="#2C3E50" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="433" y1="352" x2="483" y2="352" stroke="#176B67" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<text x="458" y="347" text-anchor="middle" font-size="9.5" font-weight="700" fill="#176B67">OK</text>
+<path d="M 350 382 L 350 398 L 790 398 L 790 385" fill="none" stroke="#B83A2D" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
+<rect x="444" y="388" width="252" height="14" rx="2" fill="#F8FAFC"/>
+<text x="570" y="398.5" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B83A2D">Ağ / SSL / veri hatası durumunda otomatik fallback</text>
+</svg></div><figcaption>Şekil 1: Dört katmanlı sistem mimarisi ve veri fallback akış diyagramı</figcaption></figure>
+
+  <ul>
+    <li><strong>Katman 1 — Arayüz ve Senaryo Yönetimi (<span class="mono">app.py</span>):</strong> Streamlit üzerinde
+      Türkçe kontrol paneli, <span class="mono">BASE_DEFAULTS</span> tabanlı deterministik state yönetimi, 6 yönetici
+      KPI kartı, etkileşimli Plotly grafikleri ve UTF-8 BOM kodlamalı CSV/TXT dışa aktarımını yürütür. Hesaplama
+      fonksiyonları <span class="mono">@st.cache_data(ttl=3600)</span> ile önbelleklenerek arayüz tepki süresi korunur [8].</li>
+    <li><strong>Katman 2 — Piyasa Verisi Hattı (<span class="mono">data_loader.py</span>):</strong> Yahoo Finance
+      <span class="mono">ALI=F</span> vadeli kontratının 5 yıllık aylık kapanış fiyatlarını (<span class="mono">period="5y",
+      interval="1mo", auto_adjust=True</span>) indirir; boş seri, <span class="mono">n &lt; 3</span> veya pozitif
+      olmayan fiyat durumlarında istisna fırlatarak yakalar ve 36 aylık yerel referans seriyi uyarı etiketiyle döndürür [4, 5].</li>
+    <li><strong>Katman 3 — Stokastik Hesap Motoru (<span class="mono">simulation_engine.py</span>):</strong> Arayüzden
+      tamamen bağımsız, saf NumPy tabanlı simülasyon ve optimizasyon çekirdeğidir [6]. CRN senaryo üretimi, dinamik
+      <span class="mono">Q</span> ızgarası, vektörize maliyet matrisi, <span class="mono">np.partition</span> CVaR ve beş
+      seviyeli teslimat stresi modüllerini barındırır.</li>
+    <li><strong>Katman 4 — Doğrulama ve Test (<span class="mono">test_project.py</span>, <span class="mono">test_app.py</span>):</strong>
+      Sayısal doğruluğu skaler referanslarla karşılaştıran birim testler ile Streamlit <span class="mono">AppTest</span>
+      tabanlı kullanıcı akışı ve state sıfırlama testlerini içerir.</li>
+  </ul>
+
+  <h2 id="sec-3-2">3.2 Sayısal Mühendislik ve Algoritmik Kararlar</h2>
+  <p>
+    Simülasyon motorunda hesaplama doğruluğunu ve hızını aynı anda garanti eden beş temel mühendislik tekniği
+    uygulanmıştır:
+  </p>
+  <ol>
+    <li><strong>Ortak Rastgele Sayılar (CRN, <span class="mono">seed=42</span>):</strong> Tüm aday sipariş miktarları
+      <span class="mono">Q ∈ G</span> aynı <span class="mono">(D, ε, U<sub>L</sub>)</span> örneklemi üzerinde
+      değerlendirilir. Normal ve Student-t karşılaştırmasında Gaussian yenilikler ortaktır; Student-t örnekleri
+      bağımsız ki-kare ölçeklemesiyle üretilir. Bu eşleştirme karşılaştırma gürültüsünü azaltır [9].</li>
+    <li><strong>Vektörize NumPy Broadcasting:</strong> <span class="mono">(N, 1)</span> boyutlu senaryo vektörleri ile
+      <span class="mono">(1, |G|)</span> boyutlu sipariş vektörü tek bir C-hızında matris işlemine dönüştürülerek
+      <span class="mono">N × |G|</span> maliyet matrisi Python döngüsü olmaksızın üretilir.</li>
+    <li><strong><span class="mono">O(N)</span> Karmaşıklıklı <span class="mono">np.partition</span> ile CVaR:</strong>
+      Denklem (7)’deki en kötü %5 kuyruğun ortalamasını bulmak için tam sıralama (<span class="mono">np.sort</span>,
+      <span class="mono">O(N log N)</span>) yerine kısmi seçim algoritması (<span class="mono">np.partition</span>,
+      ortalama <span class="mono">O(N)</span>) kullanılmış ve bellek/süre verimliliği artırılmıştır.</li>
+    <li><strong>Ters-CDF Poisson Dönüşümü:</strong> Teslimat stresi analizinde her <span class="mono">λ<sub>L</sub></span>
+      düzeyi için yeni rastgele sayı üretmek yerine tek bir ortak <span class="mono">U<sub>L</sub> ~ Uniform(0,1)</span>
+      dizisi kümülatif Poisson olasılıklarına <span class="mono">np.searchsorted</span> ile eşlenerek gerçek CRN
+      monotonluğu korunmuştur.</li>
+    <li><strong>Dinamik <span class="mono">build_quantity_grid</span> ve Deterministik State Yönetimi:</strong>
+      Sabit bir ızgara (örneğin 1–2.000) yüksek talep veya uzun teslimat senaryolarında optimum noktayı sınırda bırakır
+      veya <span class="mono">Q = 1</span>’de eksen ezilmesine yol açar. Dinamik ızgara,
+      <span class="mono">max(2.000; 2,5·EOQ; 2,5·μ<sub>D</sub>·λ<sub>L</sub>/30)</span> üst sınırına kadar alt bölgede
+      logaritmik (<span class="mono">geomspace</span>, 50 nokta), üst bölgede doğrusal (<span class="mono">linspace</span>,
+      51 nokta) olmak üzere 80–120 aday nokta üretir. Arayüzde ise her hazır senaryo değişiminde önce tüm parametreler
+      <span class="mono">BASE_DEFAULTS</span> sözlüğüne sıfırlanır, ardından yalnızca seçili senaryoya özgü alanlar
+      üzerine yazılır; böylece “Kriz”den “Baz”a veya “Riskten Kaçınan Yönetim”e geçişte parametre sızıntısı önlenir.</li>
+  </ol>
+
+  <div class="table-wrap" id="tab-2">
+    <div class="table-caption">Tablo 2: Model parametreleri ve üç hazır senaryo tanımı (<span class="mono">BASE_DEFAULTS</span>)</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:28%;">Parametre</th>
+          <th style="width:24%;" class="tc">Baz Piyasa Senaryosu</th>
+          <th style="width:24%;" class="tc">Kriz / Kalın Kuyruk</th>
+          <th style="width:24%;" class="tc">Riskten Kaçınan Yönetim</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Birim fiyat <span class="mono">P₀</span> (USD/ton)</td><td class="tc">$2.550,00</td><td class="tc">$2.550,00</td><td class="tc">$2.550,00</td></tr>
+        <tr><td>Aylık talep <span class="mono">μ<sub>D</sub></span> (ton)</td><td class="tc">500</td><td class="tc">500</td><td class="tc">500</td></tr>
+        <tr><td>Talep std. sapması <span class="mono">σ<sub>D</sub></span> (ton)</td><td class="tc">100</td><td class="tc">125</td><td class="tc">100</td></tr>
+        <tr><td>Aylık ort. fiyat değişimi <span class="mono">μ<sub>i</sub></span></td><td class="tc">-0,00352</td><td class="tc">-0,00352</td><td class="tc">-0,00352</td></tr>
+        <tr><td>Fiyat oynaklığı <span class="mono">σ<sub>i</sub></span></td><td class="tc">0,04283</td><td class="tc">0,200</td><td class="tc">0,04283</td></tr>
+        <tr><td>Sabit sipariş / Elde tutma (<span class="mono">K / h</span>)</td><td class="tc">$2.500 / $50</td><td class="tc">$2.500 / $50</td><td class="tc">$2.500 / $50</td></tr>
+        <tr><td>Ort. teslimat süresi <span class="mono">λ<sub>L</sub></span> (gün)</td><td class="tc">15</td><td class="tc">45</td><td class="tc">15</td></tr>
+        <tr><td>Stoksuzluk cezası <span class="mono">c<sub>s</sub></span> (USD/ton)</td><td class="tc">$500</td><td class="tc">$500</td><td class="tc">$500</td></tr>
+        <tr><td>Riskten kaçınma <span class="mono">α</span></td><td class="tc">0,00</td><td class="tc">0,00</td><td class="tc">0,50</td></tr>
+        <tr><td>Enflasyon dağılımı</td><td class="tc">Normal Dağılım</td><td class="tc">Student-t Dağılımı (df=5)</td><td class="tc">Normal Dağılım</td></tr>
+        <tr><td>Simülasyon sayısı / Tohum</td><td class="tc">10.000 / seed=42</td><td class="tc">10.000 / seed=42</td><td class="tc">10.000 / seed=42</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sec-3-3">3.3 Birim/Arayüz Doğrulaması ve Çalışma Süresi Ölçümü</h2>
+  <p>
+    Geliştirilen sistemin sayısal ve arayüz güvenilirliği <span class="mono">pytest -v</span> komutuyla doğrulanmıştır.
+    Tablo 3’te görüldüğü üzere toplam <strong>28 testin tamamı</strong> (19 çekirdek motor testi
+    ve 9 Streamlit <span class="mono">AppTest</span> arayüz testi) hatasız geçmiştir. Çalışma süresi
+    performansını ölçmek amacıyla <span class="mono">N = 10.000</span> senaryo için 1 ısınma (<em>warm-up</em>) turunun
+    ardından tam simülasyon ve beş seviyeli teslimat stresi analizi 5 kez arka arkaya çalıştırılmıştır. Ortalama
+    çalışma süresi <strong>205,46 ms</strong> (standart sapma: 16,39 ms;
+    min–maks: 187,40–228,07 ms) olarak ölçülmüştür. Bu değer, web arayüzünde
+    anlık ve akıcı kullanıcı deneyimi için fazlasıyla yeterlidir.
+  </p>
+
+  <div class="table-wrap" id="tab-3">
+    <div class="table-caption">Tablo 3: Otomatik doğrulama testleri (<span class="mono">pytest -v</span>) ve çalışma süresi özeti</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:28%;">Doğrulama Kategorisi</th>
+          <th style="width:42%;">Kapsanan Kritik Kontroller</th>
+          <th style="width:15%;" class="tc">Test / Ölçüm</th>
+          <th style="width:15%;" class="tc">Sonuç</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sayısal Motor (<span class="mono">test_project.py</span>)</strong></td>
+          <td>CRN tekrarlanabilirlik, Student-t birim varyans, skaler vs. vektörize maliyet ve <span class="mono">np.partition</span> CVaR eşitliği, dinamik ızgara, sınır koşulları (<span class="mono">σ=0, λ=0, α=1</span>), fallback etiketleme, geçersiz girdi reddi</td>
+          <td class="tc">19 test</td>
+          <td class="tc"><span class="badge-done">19/19 Geçti</span></td>
+        </tr>
+        <tr>
+          <td><strong>Arayüz &amp; State (<span class="mono">test_app.py</span>)</strong></td>
+          <td>İstisnasız açılış, kontrol varlığı, 6 KPI sırası ve kesilmeme, senaryo ön ayar geçişleri, Kriz → Baz ve Kriz → Riskten Kaçınan sıfırlama, veri modu değişimi ve piyasa sıfırlama</td>
+          <td class="tc">9 test</td>
+          <td class="tc"><span class="badge-done">9/9 Geçti</span></td>
+        </tr>
+        <tr>
+          <td><strong>Toplam <span class="mono">pytest -v</span></strong></td>
+          <td><span class="mono">Python 3.15.0</span> · <span class="mono">seed=42</span> · tam suite</td>
+          <td class="tc">28 test</td>
+          <td class="tc"><span class="badge-done">28/28 Geçti</span></td>
+        </tr>
+        <tr>
+          <td><strong>Çalışma Süresi (Benchmark)</strong></td>
+          <td><span class="mono">N = 10.000</span> optimizasyon + 5 seviyeli teslimat stresi (1 warm-up + 5 tekrar)</td>
+          <td class="tc">205,46 ms</td>
+          <td class="tc"><span class="badge-done">±16,39 ms</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== BÖLÜM 4: DENEYSEL BULGULAR ==================== -->
+<section class="page-break">
+  <h1 id="sec-4">4. Deneysel Bulgular ve Senaryo Analizi</h1>
+
+  <h2 id="sec-4-1">4.1 Piyasa Verisi ve Üç Hazır Senaryonun Karşılaştırılması</h2>
+  <p>
+    Bu oturumdaki deney çalıştırmasında (<span class="mono">19.12.2026</span>) yerel 36 aylık USD/ton referans veri seti (resmi LME/TÜİK verisi değildir) kullanılmıştır.
+    Şekil 2’de sunulan 36 aylık seride fiyatlar $2.160/ton ile
+    $3.250/ton arasında dalgalanmış; ortalama fiyat $2.453,33/ton, son fiyat
+    $2.550,00/ton, ortalama aylık getiri <span class="mono">μ<sub>i</sub> = -0,00352</span>
+    ve aylık oynaklık <span class="mono">σ<sub>i</sub> = 0,04283</span> olarak hesaplanmıştır.
+  </p>
+
+  <figure class="fig-wrap" id="fig-2"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 355" width="860" height="355" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="860" height="355" fill="#FFFFFF"/>
+<text x="430.0" y="23" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">Tarihsel Aylık Alüminyum Fiyat Serisi (USD/ton)</text>
+<text x="430.0" y="40" text-anchor="middle" font-size="11" fill="#64748B">Kaynak: Yerel 36 Aylık Referans Seri (Resmi LME/TÜİK Değildir) · 2023-12-31 – 2026-11-30 (n=36 gözlem)</text>
+<line x1="78" y1="277.9" x2="830" y2="277.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="281.9" text-anchor="end" font-size="10.5" fill="#2C3E50">$2.000</text>
+<line x1="78" y1="202.6" x2="830" y2="202.6" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="206.6" text-anchor="end" font-size="10.5" fill="#2C3E50">$2.500</text>
+<line x1="78" y1="127.3" x2="830" y2="127.3" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="131.3" text-anchor="end" font-size="10.5" fill="#2C3E50">$3.000</text>
+<line x1="78" y1="52.0" x2="830" y2="52.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="56.0" text-anchor="end" font-size="10.5" fill="#2C3E50">$3.500</text>
+<path d="M 78.0,293.0 L 78.0,130.3 L 99.5,104.7 L 121.0,89.7 L 142.5,94.2 L 163.9,146.9 L 185.4,202.6 L 206.9,220.7 L 228.4,238.8 L 249.9,241.8 L 271.4,250.8 L 292.9,249.3 L 314.3,226.7 L 335.8,207.1 L 357.3,217.7 L 378.8,235.8 L 400.3,244.8 L 421.8,238.8 L 443.3,229.7 L 464.7,247.8 L 486.2,253.8 L 507.7,250.8 L 529.2,246.3 L 550.7,250.8 L 572.2,244.8 L 593.7,241.8 L 615.1,231.2 L 636.6,220.7 L 658.1,208.7 L 679.6,198.1 L 701.1,186.1 L 722.6,196.6 L 744.1,190.6 L 765.5,201.1 L 787.0,208.7 L 808.5,204.1 L 830.0,195.1 L 830.0,293.0 Z" fill="#176B67" opacity="0.10"/>
+<line x1="78" y1="209.7" x2="830" y2="209.7" stroke="#C9821E" stroke-width="2" stroke-dasharray="6,4"/>
+<rect x="644.0" y="60.0" width="178" height="21" rx="3" fill="#FFFDF8" stroke="#C9821E" stroke-width="1.0"/>
+<line x1="652.0" y1="70.5" x2="670.0" y2="70.5" stroke="#C9821E" stroke-width="2" stroke-dasharray="4,3"/>
+<text x="676.0" y="74.0" font-size="10" font-weight="700" fill="#C9821E">Ortalama: $2.453/ton</text>
+<polyline points="78.0,130.3 99.5,104.7 121.0,89.7 142.5,94.2 163.9,146.9 185.4,202.6 206.9,220.7 228.4,238.8 249.9,241.8 271.4,250.8 292.9,249.3 314.3,226.7 335.8,207.1 357.3,217.7 378.8,235.8 400.3,244.8 421.8,238.8 443.3,229.7 464.7,247.8 486.2,253.8 507.7,250.8 529.2,246.3 550.7,250.8 572.2,244.8 593.7,241.8 615.1,231.2 636.6,220.7 658.1,208.7 679.6,198.1 701.1,186.1 722.6,196.6 744.1,190.6 765.5,201.1 787.0,208.7 808.5,204.1 830.0,195.1" fill="none" stroke="#176B67" stroke-width="2.6"/>
+<circle cx="78.0" cy="130.3" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="99.5" cy="104.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="121.0" cy="89.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="142.5" cy="94.2" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="163.9" cy="146.9" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="185.4" cy="202.6" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="206.9" cy="220.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="228.4" cy="238.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="249.9" cy="241.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="271.4" cy="250.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="292.9" cy="249.3" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="314.3" cy="226.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="335.8" cy="207.1" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="357.3" cy="217.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="378.8" cy="235.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="400.3" cy="244.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="421.8" cy="238.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="443.3" cy="229.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="464.7" cy="247.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="486.2" cy="253.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="507.7" cy="250.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="529.2" cy="246.3" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="550.7" cy="250.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="572.2" cy="244.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="593.7" cy="241.8" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="615.1" cy="231.2" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="636.6" cy="220.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="658.1" cy="208.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="679.6" cy="198.1" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="701.1" cy="186.1" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="722.6" cy="196.6" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="744.1" cy="190.6" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="765.5" cy="201.1" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="787.0" cy="208.7" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="808.5" cy="204.1" r="2.8" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="830.0" cy="195.1" r="4.6" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="722.0" y="165.1" width="104" height="20" rx="4" fill="#B83A2D"/>
+<text x="774.0" y="179.1" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">Son: $2.550/ton</text>
+<line x1="78" y1="52" x2="78" y2="293" stroke="#2C3E50" stroke-width="1.4"/>
+<line x1="78" y1="293" x2="830" y2="293" stroke="#2C3E50" stroke-width="1.4"/>
+<line x1="78.0" y1="293" x2="78.0" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="78.0" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2023-12</text>
+<line x1="185.4" y1="293" x2="185.4" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="185.4" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2024-05</text>
+<line x1="292.9" y1="293" x2="292.9" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="292.9" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2024-10</text>
+<line x1="400.3" y1="293" x2="400.3" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="400.3" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2025-03</text>
+<line x1="507.7" y1="293" x2="507.7" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="507.7" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2025-08</text>
+<line x1="615.1" y1="293" x2="615.1" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="615.1" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2026-01</text>
+<line x1="722.6" y1="293" x2="722.6" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="722.6" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2026-06</text>
+<line x1="830.0" y1="293" x2="830.0" y2="298" stroke="#2C3E50" stroke-width="1"/>
+<text x="830.0" y="313" text-anchor="middle" font-size="10" fill="#2C3E50">2026-11</text>
+<text x="454.0" y="337" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C3E50">Tarih (Yıl-Ay)</text>
+<text x="22" y="172.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 22 172.5)">Fiyat (USD/ton)</text>
+<text x="454.0" y="352" text-anchor="middle" font-size="9.5" fill="#64748B">Min: $2.160  |  Maks: $3.250  |  Ort. Aylık Getiri (μᵢ): -0,35%  |  Oynaklık (σᵢ): 4,28%</text>
+</svg></div><figcaption>Şekil 2: Tarihsel aylık alüminyum fiyat serisi (USD/ton) ve ortalama çizgisi</figcaption></figure>
+
+  <p>
+    Tablo 4, aynı veri seti ve ortak rastgele sayılar (<span class="mono">N = 10.000, seed = 42</span>) altında üç hazır
+    senaryonun optimizasyon ve kuyruk riski sonuçlarını özetlemektedir. Tüm senaryolarda klasik EOQ değeri
+    Denklem (1) uyarınca <strong>223,61 ton</strong> olup stokastik teslimat süresi ve stoksuzluk
+    cezası nedeniyle optimal kararın belirgin biçimde altında kalmaktadır.
+  </p>
+
+  <div class="table-wrap" id="tab-4">
+    <div class="table-caption">Tablo 4: Üç hazır senaryonun optimizasyon ve kuyruk riski karşılaştırması (Veri: Yerel referans veri seti, 19.12.2026)</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Metrik</th>
+          <th style="width:25%;" class="tr">Baz Piyasa Senaryosu</th>
+          <th style="width:26%;" class="tr">Kriz / Kalın Kuyruk</th>
+          <th style="width:25%;" class="tr">Riskten Kaçınan Yönetim</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Dağılım / Risk (<span class="mono">α</span>)</td><td class="tr">Normal / α = 0,00</td><td class="tr">Student-t / α = 0,00</td><td class="tr">Normal / α = 0,50</td></tr>
+        <tr><td>Optimum Sipariş <span class="mono">Q*</span> (ton)</td><td class="tr"><strong>426,67</strong></td><td class="tr"><strong>1.130,00</strong></td><td class="tr"><strong>500,00</strong></td></tr>
+        <tr><td>Klasik EOQ (ton)</td><td class="tr">223,61</td><td class="tr">223,61</td><td class="tr">223,61</td></tr>
+        <tr><td>Beklenen Maliyet <span class="mono">E[TC(Q*)]</span></td><td class="tr">$1.285.191,77</td><td class="tr">$1.304.518,14</td><td class="tr">$1.286.079,13</td></tr>
+        <tr><td>Minimum Amaç <span class="mono">J(Q*)</span></td><td class="tr">$1.285.191,77</td><td class="tr">$1.304.518,14</td><td class="tr">$1.558.908,70</td></tr>
+        <tr><td><span class="mono">VaR (%95)</span> (USD)</td><td class="tr">$1.711.716,05</td><td class="tr">$1.995.402,39</td><td class="tr">$1.710.360,92</td></tr>
+        <tr><td><span class="mono">CVaR (%95)</span> (USD)</td><td class="tr">$1.835.245,97</td><td class="tr">$2.284.383,18</td><td class="tr">$1.831.738,28</td></tr>
+        <tr><td>EOQ Farkı (USD / %)</td><td class="tr">$20.323,08 (%1,56)</td><td class="tr">$242.622,56 (%15,68)</td><td class="tr">$19.435,73 (%1,49)</td></tr>
+        <tr><td>Risk Primi (USD)</td><td class="tr">$0,00</td><td class="tr">$0,00</td><td class="tr">$272.829,58</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sec-4-2">4.2 Baz Piyasa, Kriz ve Riskten Kaçınan Yönetim Analizi</h2>
+  <p>
+    <strong>Baz Piyasa Senaryosu</strong> (Şekil 3), 15 günlük ortalama teslimat süresi ve normal fiyat şokları
+    altında dışbükey (konveks) bir maliyet yüzeyi sergilemektedir. Stoksuzluk cezasından kaçınmak için optimum
+    sipariş miktarı klasik EOQ’nun (%81 üzerinde) <strong>426,67 ton</strong> düzeyinde oluşmuş
+    ve klasik EOQ’ya kıyasla <strong>$20.323,08 (%1,56)</strong>
+    beklenen maliyet tasarrufu sağlamıştır. Histogramda sağa çarpık olmayan normal gövde etrafında
+    <span class="mono">VaR<sub>95</sub> = $1.711.716</span> ve
+    <span class="mono">CVaR<sub>95</sub> = $1.835.246</span> değerleri izlenmektedir.
+  </p>
+  <figure class="fig-wrap" id="fig-3"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 355" width="920" height="355" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="355" fill="#FFFFFF"/>
+<text x="460.0" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">Baz Piyasa Senaryosu — Maliyet Eğrisi ve Risk Dağılımı</text>
+<text x="460.0" y="38" text-anchor="middle" font-size="10.8" fill="#64748B">Normal Dağılım · α = 0,00 · λL = 15 gün · σD = 100 ton · N = 10.000</text>
+<line x1="78" y1="262.7" x2="448" y2="262.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="266.7" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,30M</text>
+<line x1="78" y1="190.0" x2="448" y2="190.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="194.0" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,35M</text>
+<line x1="78" y1="117.2" x2="448" y2="117.2" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="121.2" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,40M</text>
+<line x1="165.2" y1="82" x2="165.2" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="165.2" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="259.5" y1="82" x2="259.5" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="259.5" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="353.7" y1="82" x2="353.7" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="353.7" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.500</text>
+<line x1="448.0" y1="82" x2="448.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="448.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">2.000</text>
+<line x1="113.1" y1="82" x2="113.1" y2="299" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="117.1" y="95" font-size="9.2" font-weight="700" fill="#C9821E">EOQ=224</text>
+<polyline points="78.0,100.4 78.4,104.3 78.8,108.1 79.2,112.0 79.7,115.7 80.1,119.5 80.6,123.3 81.2,127.0 81.7,130.8 82.3,134.6 82.9,138.4 83.6,142.2 84.3,146.1 85.0,150.1 85.7,154.1 86.6,158.3 87.4,162.5 88.3,166.8 89.2,171.2 90.2,175.8 91.3,180.5 92.4,185.3 93.6,190.2 94.8,195.3 96.1,200.5 97.4,205.9 98.9,211.4 100.4,217.0 102.0,222.6 103.7,228.3 105.5,234.1 107.3,239.7 109.3,245.3 111.4,250.7 113.6,255.8 115.9,260.7 118.3,265.2 120.9,269.3 123.6,273.0 126.5,276.1 129.5,278.7 132.7,280.7 136.0,282.3 139.6,283.4 143.3,284.0 147.2,284.3 151.4,284.3 155.7,284.0 160.3,283.6 165.2,283.0 170.9,282.2 176.5,281.3 182.2,280.4 187.8,279.5 193.5,278.5 199.1,277.6 204.8,276.6 210.4,275.6 216.1,274.6 221.8,273.6 227.4,272.6 233.1,271.6 238.7,270.6 244.4,269.5 250.0,268.5 255.7,267.5 261.4,266.4 267.0,265.4 272.7,264.4 278.3,263.3 284.0,262.3 289.6,261.2 295.3,260.2 300.9,259.1 306.6,258.1 312.3,257.0 317.9,255.9 323.6,254.9 329.2,253.8 334.9,252.8 340.5,251.7 346.2,250.6 351.8,249.6 357.5,248.5 363.2,247.4 368.8,246.3 374.5,245.3 380.1,244.2 385.8,243.1 391.4,242.1 397.1,241.0 402.8,239.9 408.4,238.8 414.1,237.8 419.7,236.7 425.4,235.6 431.0,234.5 436.7,233.5 442.3,232.4 448.0,231.3" fill="none" stroke="#176B67" stroke-width="2.5"/>
+<circle cx="151.4" cy="284.3" r="5.5" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1.4"/>
+<rect x="99.4" y="257.3" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="151.4" y="269.3" text-anchor="middle" font-size="9.3" font-weight="700" fill="#FFFFFF">Q* = 427 ton</text>
+<line x1="78" y1="82" x2="78" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="78" y1="299" x2="448" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="263.0" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Sipariş Miktarı Q (ton)</text>
+<text x="20" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 20 190.5)">Maliyet / Amaç (USD)</text>
+<text x="263.0" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(a) Maliyet Eğrisi ve Optimum Nokta</text>
+<line x1="196" y1="73" x2="216" y2="73" stroke="#176B67" stroke-width="2.5"/>
+<text x="221" y="76.5" font-size="9" font-weight="700" fill="#2C3E50">E[TC(Q)]</text>
+<line x1="284" y1="73" x2="302" y2="73" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="307" y="76.5" font-size="9" font-weight="700" fill="#C9821E">EOQ</text>
+<line x1="505" y1="299.0" x2="894" y2="299.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="302.5" text-anchor="end" font-size="9.5" fill="#2C3E50">0</text>
+<line x1="505" y1="237.0" x2="894" y2="237.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="240.5" text-anchor="end" font-size="9.5" fill="#2C3E50">250</text>
+<line x1="505" y1="174.9" x2="894" y2="174.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="178.4" text-anchor="end" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="505" y1="112.9" x2="894" y2="112.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="116.4" text-anchor="end" font-size="9.5" fill="#2C3E50">750</text>
+<rect x="505.0" y="298.8" width="8.5" height="0.2" fill="#176B67" opacity="0.72"/>
+<rect x="514.3" y="298.8" width="8.5" height="0.2" fill="#176B67" opacity="0.72"/>
+<rect x="523.5" y="298.5" width="8.5" height="0.5" fill="#176B67" opacity="0.72"/>
+<rect x="532.8" y="298.0" width="8.5" height="1.0" fill="#176B67" opacity="0.72"/>
+<rect x="542.0" y="298.3" width="8.5" height="0.7" fill="#176B67" opacity="0.72"/>
+<rect x="551.3" y="297.8" width="8.5" height="1.2" fill="#176B67" opacity="0.72"/>
+<rect x="560.6" y="297.5" width="8.5" height="1.5" fill="#176B67" opacity="0.72"/>
+<rect x="569.8" y="295.3" width="8.5" height="3.7" fill="#176B67" opacity="0.72"/>
+<rect x="579.1" y="291.6" width="8.5" height="7.4" fill="#176B67" opacity="0.72"/>
+<rect x="588.4" y="288.8" width="8.5" height="10.2" fill="#176B67" opacity="0.72"/>
+<rect x="597.6" y="285.1" width="8.5" height="13.9" fill="#176B67" opacity="0.72"/>
+<rect x="606.9" y="276.7" width="8.5" height="22.3" fill="#176B67" opacity="0.72"/>
+<rect x="616.1" y="267.2" width="8.5" height="31.8" fill="#176B67" opacity="0.72"/>
+<rect x="625.4" y="265.2" width="8.5" height="33.8" fill="#176B67" opacity="0.72"/>
+<rect x="634.7" y="247.4" width="8.5" height="51.6" fill="#176B67" opacity="0.72"/>
+<rect x="643.9" y="225.3" width="8.5" height="73.7" fill="#176B67" opacity="0.72"/>
+<rect x="653.2" y="212.6" width="8.5" height="86.4" fill="#176B67" opacity="0.72"/>
+<rect x="662.5" y="196.3" width="8.5" height="102.7" fill="#176B67" opacity="0.72"/>
+<rect x="671.7" y="170.9" width="8.5" height="128.1" fill="#176B67" opacity="0.72"/>
+<rect x="681.0" y="153.3" width="8.5" height="145.7" fill="#176B67" opacity="0.72"/>
+<rect x="690.2" y="128.0" width="8.5" height="171.0" fill="#176B67" opacity="0.72"/>
+<rect x="699.5" y="115.1" width="8.5" height="183.9" fill="#176B67" opacity="0.72"/>
+<rect x="708.8" y="133.2" width="8.5" height="165.8" fill="#176B67" opacity="0.72"/>
+<rect x="718.0" y="118.3" width="8.5" height="180.7" fill="#176B67" opacity="0.72"/>
+<rect x="727.3" y="127.5" width="8.5" height="171.5" fill="#176B67" opacity="0.72"/>
+<rect x="736.5" y="143.1" width="8.5" height="155.9" fill="#176B67" opacity="0.72"/>
+<rect x="745.8" y="145.1" width="8.5" height="153.9" fill="#176B67" opacity="0.72"/>
+<rect x="755.1" y="178.9" width="8.5" height="120.1" fill="#176B67" opacity="0.72"/>
+<rect x="764.3" y="193.0" width="8.5" height="106.0" fill="#176B67" opacity="0.72"/>
+<rect x="773.6" y="210.6" width="8.5" height="88.4" fill="#176B67" opacity="0.72"/>
+<rect x="782.9" y="231.2" width="8.5" height="67.8" fill="#176B67" opacity="0.72"/>
+<rect x="792.1" y="243.4" width="8.5" height="55.6" fill="#176B67" opacity="0.72"/>
+<rect x="801.4" y="257.3" width="8.5" height="41.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="810.6" y="267.5" width="8.5" height="31.5" fill="#B83A2D" opacity="0.78"/>
+<rect x="819.9" y="279.6" width="8.5" height="19.4" fill="#B83A2D" opacity="0.78"/>
+<rect x="829.2" y="280.4" width="8.5" height="18.6" fill="#B83A2D" opacity="0.78"/>
+<rect x="838.4" y="289.3" width="8.5" height="9.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="847.7" y="291.8" width="8.5" height="7.2" fill="#B83A2D" opacity="0.78"/>
+<rect x="857.0" y="292.3" width="8.5" height="6.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="866.2" y="295.5" width="8.5" height="3.5" fill="#B83A2D" opacity="0.78"/>
+<rect x="875.5" y="295.8" width="8.5" height="3.2" fill="#B83A2D" opacity="0.78"/>
+<rect x="884.7" y="298.3" width="8.5" height="0.7" fill="#B83A2D" opacity="0.78"/>
+<line x1="718.7" y1="82" x2="718.7" y2="299" stroke="#003B73" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="722.7" y="92.0" width="104" height="17" rx="3" fill="#003B73"/>
+<text x="774.7" y="104.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">Ort: $1,29M</text>
+<line x1="805.3" y1="82" x2="805.3" y2="299" stroke="#C9821E" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="697.3" y="113.0" width="104" height="17" rx="3" fill="#C9821E"/>
+<text x="749.3" y="125.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">VaR95: $1,71M</text>
+<line x1="830.3" y1="82" x2="830.3" y2="299" stroke="#B83A2D" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="722.3" y="134.0" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="774.3" y="146.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">CVaR95: $1,84M</text>
+<line x1="559.3" y1="299" x2="559.3" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="559.3" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$500K</text>
+<line x1="660.8" y1="299" x2="660.8" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="660.8" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,00M</text>
+<line x1="762.3" y1="299" x2="762.3" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="762.3" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,50M</text>
+<line x1="863.8" y1="299" x2="863.8" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="863.8" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$2,00M</text>
+<line x1="505" y1="82" x2="505" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="505" y1="299" x2="894" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="699.5" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Toplam Maliyet TC(Q*) (USD)</text>
+<text x="469" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 469 190.5)">Senaryo Sayısı</text>
+<text x="699.5" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(b) Q* Noktasında Maliyet Dağılımı ve Kuyruk Riski</text>
+<text x="699.5" y="73" text-anchor="middle" font-size="8.4" fill="#64748B">Görünüm: ≤ $2,15M · Sağ uçta 10 aşırı senaryo (maks. $2,29M)</text>
+</svg></div><figcaption>Şekil 3: Baz Piyasa Senaryosu maliyet eğrisi ve risk dağılımı</figcaption></figure>
+
+  <p>
+    <strong>Kriz / Kalın Kuyruk Senaryosu</strong> (Şekil 4), oynaklığın <span class="mono">σ<sub>i</sub> = 0,200</span>,
+    talep sapmasının <span class="mono">σ<sub>D</sub> = 125 ton</span> ve ortalama teslimat süresinin
+    <span class="mono">λ<sub>L</sub> = 45 gün</span> düzeyine çıktığı Student-t (<span class="mono">df = 5</span>)
+    şok ortamını temsil etmektedir. Uzayan teslimat süresi nedeniyle optimum sipariş miktarı
+    <strong>1.130,00 ton</strong> seviyesine sıçramıştır. Bu noktada klasik EOQ politikasında
+    ısrar etmek, <strong>$242.622,56 (%15,68)</strong> ek beklenen
+    maliyet kaybına yol açmaktadır. Kriz senaryosunda <span class="mono">CVaR<sub>95</sub></span>
+    <strong>$2.284.383,18</strong>, Baz Piyasa farkı ise
+    <strong>$449.137,21</strong> olarak ölçülmüştür. Bu karşılaştırmada
+    oynaklık, talep sapması, teslimat süresi ve dağılım birlikte değiştiğinden fark tek başına Student-t etkisi
+    olarak yorumlanmamalıdır.
+  </p>
+  <figure class="fig-wrap" id="fig-4"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 355" width="920" height="355" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="355" fill="#FFFFFF"/>
+<text x="460.0" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">Kriz / Kalın Kuyruk Senaryosu — Maliyet Eğrisi ve Risk Dağılımı</text>
+<text x="460.0" y="38" text-anchor="middle" font-size="10.8" fill="#64748B">Student-t (df=5) · α = 0,00 · λL = 45 gün · σi = 0,200 · σD = 125 ton</text>
+<line x1="78" y1="287.1" x2="448" y2="287.1" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="291.1" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,30M</text>
+<line x1="78" y1="225.9" x2="448" y2="225.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="229.9" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,40M</text>
+<line x1="78" y1="164.8" x2="448" y2="164.8" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="168.8" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,50M</text>
+<line x1="78" y1="103.7" x2="448" y2="103.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="107.7" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,60M</text>
+<line x1="154.0" y1="82" x2="154.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="154.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="252.0" y1="82" x2="252.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="252.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="350.0" y1="82" x2="350.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="350.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.500</text>
+<line x1="448.0" y1="82" x2="448.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="448.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">2.000</text>
+<line x1="99.8" y1="82" x2="99.8" y2="299" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="103.8" y="95" font-size="9.2" font-weight="700" fill="#C9821E">EOQ=224</text>
+<polyline points="78.0,100.4 78.7,101.6 79.4,102.8 80.1,104.1 80.9,105.4 81.6,106.7 82.4,108.1 83.2,109.4 84.1,110.9 85.0,112.3 85.8,113.8 86.8,115.3 87.7,116.9 88.7,118.5 89.7,120.1 90.8,121.8 91.8,123.5 92.9,125.2 94.1,127.1 95.3,128.9 96.5,130.8 97.7,132.8 99.0,134.8 100.4,136.9 101.7,139.0 103.2,141.2 104.6,143.4 106.1,145.7 107.7,148.1 109.3,150.5 110.9,153.1 112.6,155.6 114.4,158.3 116.2,161.0 118.0,163.8 119.9,166.6 121.9,169.6 124.0,172.6 126.1,175.7 128.2,178.9 130.5,182.2 132.8,185.5 135.1,188.9 137.6,192.4 140.1,196.0 142.7,199.7 145.4,203.4 148.2,207.2 151.0,211.0 154.0,214.9 159.8,222.5 165.7,229.7 171.6,236.5 177.5,242.9 183.4,248.8 189.2,254.3 195.1,259.2 201.0,263.6 206.9,267.4 212.8,270.8 218.6,273.7 224.5,276.2 230.4,278.2 236.3,279.9 242.2,281.2 248.1,282.3 253.9,283.1 259.8,283.6 265.7,284.0 271.6,284.2 277.5,284.3 283.3,284.2 289.2,284.1 295.1,283.9 301.0,283.6 306.9,283.3 312.7,283.0 318.6,282.6 324.5,282.3 330.4,281.9 336.3,281.5 342.1,281.0 348.0,280.6 353.9,280.2 359.8,279.7 365.7,279.3 371.5,278.9 377.4,278.4 383.3,278.0 389.2,277.5 395.1,277.1 401.0,276.6 406.8,276.2 412.7,275.7 418.6,275.3 424.5,274.8 430.4,274.3 436.2,273.9 442.1,273.4 448.0,273.0" fill="none" stroke="#176B67" stroke-width="2.5"/>
+<circle cx="277.5" cy="284.3" r="5.5" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1.4"/>
+<rect x="225.5" y="257.3" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="277.5" y="269.3" text-anchor="middle" font-size="9.3" font-weight="700" fill="#FFFFFF">Q* = 1.130 ton</text>
+<line x1="78" y1="82" x2="78" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="78" y1="299" x2="448" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="263.0" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Sipariş Miktarı Q (ton)</text>
+<text x="20" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 20 190.5)">Maliyet / Amaç (USD)</text>
+<text x="263.0" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(a) Maliyet Eğrisi ve Optimum Nokta</text>
+<line x1="196" y1="73" x2="216" y2="73" stroke="#176B67" stroke-width="2.5"/>
+<text x="221" y="76.5" font-size="9" font-weight="700" fill="#2C3E50">E[TC(Q)]</text>
+<line x1="284" y1="73" x2="302" y2="73" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="307" y="76.5" font-size="9" font-weight="700" fill="#C9821E">EOQ</text>
+<line x1="505" y1="299.0" x2="894" y2="299.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="302.5" text-anchor="end" font-size="9.5" fill="#2C3E50">0</text>
+<line x1="505" y1="227.0" x2="894" y2="227.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="230.5" text-anchor="end" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="505" y1="155.0" x2="894" y2="155.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="158.5" text-anchor="end" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="505" y1="83.0" x2="894" y2="83.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="86.5" text-anchor="end" font-size="9.5" fill="#2C3E50">1.500</text>
+<rect x="505.0" y="297.3" width="16.1" height="1.7" fill="#176B67" opacity="0.72"/>
+<rect x="521.9" y="297.0" width="16.1" height="2.0" fill="#176B67" opacity="0.72"/>
+<rect x="538.8" y="294.4" width="16.1" height="4.6" fill="#176B67" opacity="0.72"/>
+<rect x="555.7" y="283.0" width="16.1" height="16.0" fill="#176B67" opacity="0.72"/>
+<rect x="572.7" y="267.3" width="16.1" height="31.7" fill="#176B67" opacity="0.72"/>
+<rect x="589.6" y="246.7" width="16.1" height="52.3" fill="#176B67" opacity="0.72"/>
+<rect x="606.5" y="211.7" width="16.1" height="87.3" fill="#176B67" opacity="0.72"/>
+<rect x="623.4" y="165.4" width="16.1" height="133.6" fill="#176B67" opacity="0.72"/>
+<rect x="640.3" y="143.9" width="16.1" height="155.1" fill="#176B67" opacity="0.72"/>
+<rect x="657.2" y="115.1" width="16.1" height="183.9" fill="#176B67" opacity="0.72"/>
+<rect x="674.1" y="134.3" width="16.1" height="164.7" fill="#176B67" opacity="0.72"/>
+<rect x="691.0" y="135.0" width="16.1" height="164.0" fill="#176B67" opacity="0.72"/>
+<rect x="708.0" y="160.3" width="16.1" height="138.7" fill="#176B67" opacity="0.72"/>
+<rect x="724.9" y="195.6" width="16.1" height="103.4" fill="#176B67" opacity="0.72"/>
+<rect x="741.8" y="228.6" width="16.1" height="70.4" fill="#176B67" opacity="0.72"/>
+<rect x="758.7" y="249.7" width="16.1" height="49.3" fill="#176B67" opacity="0.72"/>
+<rect x="775.6" y="268.6" width="16.1" height="30.4" fill="#B83A2D" opacity="0.78"/>
+<rect x="792.5" y="280.9" width="16.1" height="18.1" fill="#B83A2D" opacity="0.78"/>
+<rect x="809.4" y="288.1" width="16.1" height="10.9" fill="#B83A2D" opacity="0.78"/>
+<rect x="826.3" y="291.4" width="16.1" height="7.6" fill="#B83A2D" opacity="0.78"/>
+<rect x="843.3" y="294.2" width="16.1" height="4.8" fill="#B83A2D" opacity="0.78"/>
+<rect x="860.2" y="295.5" width="16.1" height="3.5" fill="#B83A2D" opacity="0.78"/>
+<rect x="877.1" y="297.8" width="16.1" height="1.2" fill="#B83A2D" opacity="0.78"/>
+<line x1="683.0" y1="82" x2="683.0" y2="299" stroke="#003B73" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="687.0" y="92.0" width="104" height="17" rx="3" fill="#003B73"/>
+<text x="739.0" y="104.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">Ort: $1,30M</text>
+<line x1="779.4" y1="82" x2="779.4" y2="299" stroke="#C9821E" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="783.4" y="113.0" width="104" height="17" rx="3" fill="#C9821E"/>
+<text x="835.4" y="125.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">VaR95: $2,00M</text>
+<line x1="819.7" y1="82" x2="819.7" y2="299" stroke="#B83A2D" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="711.7" y="134.0" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="763.7" y="146.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">CVaR95: $2,28M</text>
+<line x1="640.5" y1="299" x2="640.5" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="640.5" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,00M</text>
+<line x1="780.0" y1="299" x2="780.0" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="780.0" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$2,00M</text>
+<line x1="505" y1="82" x2="505" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="505" y1="299" x2="894" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="699.5" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Toplam Maliyet TC(Q*) (USD)</text>
+<text x="469" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 469 190.5)">Senaryo Sayısı</text>
+<text x="699.5" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(b) Q* Noktasında Maliyet Dağılımı ve Kuyruk Riski</text>
+<text x="699.5" y="73" text-anchor="middle" font-size="8.4" fill="#64748B">Görünüm: ≤ $2,82M · Sağ uçta 34 aşırı senaryo (maks. $5,48M)</text>
+</svg></div><figcaption>Şekil 4: Kriz / Kalın Kuyruk Senaryosu maliyet eğrisi ve kalın kuyruk histogramı</figcaption></figure>
+
+  <p>
+    <strong>Riskten Kaçınan Yönetim</strong> (Şekil 5), Baz Piyasa parametrelerini koruyarak yalnızca riskten kaçınma
+    katsayısını <span class="mono">α = 0,50</span> düzeyine yükseltmektedir. Bu tercihle birlikte
+    <span class="mono">J(Q)</span> eğrisi <span class="mono">E[TC(Q)]</span> eğrisinin belirgin şekilde üzerine
+    çıkmış ve optimum sipariş miktarı 426,67 tondan
+    <strong>500,00 tona</strong> (+73,33 ton güvenlik stoğu)
+    kaymıştır. Yalnızca <strong>$887,35</strong>
+    ilave beklenen maliyet karşılığında en kötü %5 kuyruk riski (<span class="mono">CVaR<sub>95</sub></span>)
+    <strong>$3.507,69</strong> azaltılmıştır. Riskten kaçınmanın parasal bedelini
+    gösteren risk primi <span class="mono">J(Q*) &minus; E[TC(Q*)] = $272.829,58</span> olarak
+    gerçekleşmiştir.
+  </p>
+  <figure class="fig-wrap" id="fig-5"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 355" width="920" height="355" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="355" fill="#FFFFFF"/>
+<text x="460.0" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">Riskten Kaçınan Yönetim — E[TC(Q)] vs. J(Q) Ayrışması ve Risk Primi</text>
+<text x="460.0" y="38" text-anchor="middle" font-size="10.8" fill="#64748B">Normal Dağılım · α = 0,50 · λL = 15 gün · Risk Primi = $272.830 · Q* Kayması: 427 → 500 ton</text>
+<line x1="78" y1="235.5" x2="448" y2="235.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="239.5" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,40M</text>
+<line x1="78" y1="150.5" x2="448" y2="150.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="71" y="154.5" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,60M</text>
+<line x1="165.2" y1="82" x2="165.2" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="165.2" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="259.5" y1="82" x2="259.5" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="259.5" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="353.7" y1="82" x2="353.7" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="353.7" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.500</text>
+<line x1="448.0" y1="82" x2="448.0" y2="299" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="448.0" y="315" text-anchor="middle" font-size="9.5" fill="#2C3E50">2.000</text>
+<line x1="113.1" y1="82" x2="113.1" y2="299" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="117.1" y="95" font-size="9.2" font-weight="700" fill="#C9821E">EOQ=224</text>
+<polyline points="78.0,230.6 78.4,231.7 78.8,232.9 79.2,234.0 79.7,235.1 80.1,236.2 80.6,237.3 81.2,238.4 81.7,239.5 82.3,240.6 82.9,241.7 83.6,242.8 84.3,243.9 85.0,245.1 85.7,246.3 86.6,247.5 87.4,248.7 88.3,250.0 89.2,251.3 90.2,252.6 91.3,254.0 92.4,255.4 93.6,256.8 94.8,258.3 96.1,259.8 97.4,261.4 98.9,263.0 100.4,264.6 102.0,266.3 103.7,268.0 105.5,269.6 107.3,271.3 109.3,272.9 111.4,274.5 113.6,276.0 115.9,277.4 118.3,278.7 120.9,279.9 123.6,281.0 126.5,281.9 129.5,282.7 132.7,283.2 136.0,283.7 139.6,284.0 143.3,284.2 147.2,284.3 151.4,284.3 155.7,284.2 160.3,284.1 165.2,283.9 170.9,283.7 176.5,283.4 182.2,283.2 187.8,282.9 193.5,282.6 199.1,282.3 204.8,282.0 210.4,281.8 216.1,281.5 221.8,281.2 227.4,280.9 233.1,280.6 238.7,280.3 244.4,280.0 250.0,279.7 255.7,279.4 261.4,279.1 267.0,278.8 272.7,278.5 278.3,278.2 284.0,277.9 289.6,277.6 295.3,277.2 300.9,276.9 306.6,276.6 312.3,276.3 317.9,276.0 323.6,275.7 329.2,275.4 334.9,275.1 340.5,274.8 346.2,274.5 351.8,274.1 357.5,273.8 363.2,273.5 368.8,273.2 374.5,272.9 380.1,272.6 385.8,272.3 391.4,272.0 397.1,271.6 402.8,271.3 408.4,271.0 414.1,270.7 419.7,270.4 425.4,270.1 431.0,269.8 436.7,269.4 442.3,269.1 448.0,268.8" fill="none" stroke="#176B67" stroke-width="2.5"/>
+<polyline points="78.0,100.4 78.4,101.7 78.8,102.9 79.2,104.2 79.7,105.4 80.1,106.6 80.6,107.8 81.2,109.0 81.7,110.2 82.3,111.4 82.9,112.6 83.6,113.8 84.3,115.1 85.0,116.3 85.7,117.5 86.6,118.8 87.4,120.1 88.3,121.4 89.2,122.8 90.2,124.2 91.3,125.6 92.4,127.1 93.6,128.6 94.8,130.2 96.1,131.8 97.4,133.4 98.9,135.1 100.4,136.9 102.0,138.7 103.7,140.5 105.5,142.4 107.3,144.4 109.3,146.3 111.4,148.3 113.6,150.3 115.9,152.2 118.3,154.2 120.9,156.1 123.6,158.0 126.5,159.8 129.5,161.4 132.7,162.9 136.0,164.2 139.6,165.3 143.3,166.2 147.2,166.9 151.4,167.4 155.7,167.7 160.3,167.9 165.2,168.0 170.9,167.9 176.5,167.7 182.2,167.5 187.8,167.2 193.5,166.9 199.1,166.7 204.8,166.4 210.4,166.1 216.1,165.8 221.8,165.5 227.4,165.2 233.1,164.9 238.7,164.6 244.4,164.3 250.0,164.1 255.7,163.8 261.4,163.5 267.0,163.2 272.7,162.9 278.3,162.6 284.0,162.2 289.6,161.9 295.3,161.6 300.9,161.3 306.6,161.0 312.3,160.7 317.9,160.4 323.6,160.1 329.2,159.8 334.9,159.5 340.5,159.2 346.2,158.9 351.8,158.6 357.5,158.2 363.2,157.9 368.8,157.6 374.5,157.3 380.1,157.0 385.8,156.7 391.4,156.4 397.1,156.1 402.8,155.8 408.4,155.4 414.1,155.1 419.7,154.8 425.4,154.5 431.0,154.2 436.7,153.9 442.3,153.6 448.0,153.2" fill="none" stroke="#B83A2D" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="165.2" cy="168.0" r="5.5" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1.4"/>
+<rect x="113.2" y="141.0" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="165.2" y="153.0" text-anchor="middle" font-size="9.3" font-weight="700" fill="#FFFFFF">Q* = 500 ton</text>
+<circle cx="165.2" cy="283.9" r="4" fill="#176B67" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="165.2" y1="174.0" x2="165.2" y2="279.9" stroke="#003B73" stroke-width="1.4" stroke-dasharray="2,2"/>
+<rect x="173.2" y="215.9" width="118" height="18" rx="3" fill="#EFF4FA" stroke="#003B73" stroke-width="0.8"/>
+<text x="232.2" y="227.9" text-anchor="middle" font-size="8.6" font-weight="700" fill="#003B73">RP: $272.830</text>
+<line x1="78" y1="82" x2="78" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="78" y1="299" x2="448" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="263.0" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Sipariş Miktarı Q (ton)</text>
+<text x="20" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 20 190.5)">Maliyet / Amaç (USD)</text>
+<text x="263.0" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(a) Maliyet Eğrisi ve Optimum Nokta</text>
+<line x1="136" y1="73" x2="156" y2="73" stroke="#176B67" stroke-width="2.5"/>
+<text x="161" y="76.5" font-size="9" font-weight="700" fill="#2C3E50">E[TC(Q)]</text>
+<line x1="228" y1="73" x2="248" y2="73" stroke="#B83A2D" stroke-width="2.2" stroke-dasharray="5,3"/>
+<text x="253" y="76.5" font-size="9" font-weight="700" fill="#2C3E50">J(Q) (α=0,50)</text>
+<line x1="340" y1="73" x2="358" y2="73" stroke="#C9821E" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="363" y="76.5" font-size="9" font-weight="700" fill="#C9821E">EOQ</text>
+<line x1="505" y1="299.0" x2="894" y2="299.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="302.5" text-anchor="end" font-size="9.5" fill="#2C3E50">0</text>
+<line x1="505" y1="236.9" x2="894" y2="236.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="240.4" text-anchor="end" font-size="9.5" fill="#2C3E50">250</text>
+<line x1="505" y1="174.7" x2="894" y2="174.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="178.2" text-anchor="end" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="505" y1="112.6" x2="894" y2="112.6" stroke="#E2E8F0" stroke-width="1"/>
+<text x="499" y="116.1" text-anchor="end" font-size="9.5" fill="#2C3E50">750</text>
+<rect x="505.0" y="298.8" width="8.5" height="0.2" fill="#176B67" opacity="0.72"/>
+<rect x="514.3" y="298.8" width="8.5" height="0.2" fill="#176B67" opacity="0.72"/>
+<rect x="523.5" y="298.5" width="8.5" height="0.5" fill="#176B67" opacity="0.72"/>
+<rect x="532.8" y="298.0" width="8.5" height="1.0" fill="#176B67" opacity="0.72"/>
+<rect x="542.0" y="298.3" width="8.5" height="0.7" fill="#176B67" opacity="0.72"/>
+<rect x="551.3" y="297.8" width="8.5" height="1.2" fill="#176B67" opacity="0.72"/>
+<rect x="560.6" y="297.5" width="8.5" height="1.5" fill="#176B67" opacity="0.72"/>
+<rect x="569.8" y="295.3" width="8.5" height="3.7" fill="#176B67" opacity="0.72"/>
+<rect x="579.1" y="291.5" width="8.5" height="7.5" fill="#176B67" opacity="0.72"/>
+<rect x="588.4" y="288.8" width="8.5" height="10.2" fill="#176B67" opacity="0.72"/>
+<rect x="597.6" y="285.1" width="8.5" height="13.9" fill="#176B67" opacity="0.72"/>
+<rect x="606.9" y="276.6" width="8.5" height="22.4" fill="#176B67" opacity="0.72"/>
+<rect x="616.1" y="267.2" width="8.5" height="31.8" fill="#176B67" opacity="0.72"/>
+<rect x="625.4" y="265.2" width="8.5" height="33.8" fill="#176B67" opacity="0.72"/>
+<rect x="634.7" y="247.1" width="8.5" height="51.9" fill="#176B67" opacity="0.72"/>
+<rect x="643.9" y="225.4" width="8.5" height="73.6" fill="#176B67" opacity="0.72"/>
+<rect x="653.2" y="212.3" width="8.5" height="86.7" fill="#176B67" opacity="0.72"/>
+<rect x="662.5" y="196.1" width="8.5" height="102.9" fill="#176B67" opacity="0.72"/>
+<rect x="671.7" y="171.0" width="8.5" height="128.0" fill="#176B67" opacity="0.72"/>
+<rect x="681.0" y="153.1" width="8.5" height="145.9" fill="#176B67" opacity="0.72"/>
+<rect x="690.2" y="127.5" width="8.5" height="171.5" fill="#176B67" opacity="0.72"/>
+<rect x="699.5" y="115.1" width="8.5" height="183.9" fill="#176B67" opacity="0.72"/>
+<rect x="708.8" y="132.0" width="8.5" height="167.0" fill="#176B67" opacity="0.72"/>
+<rect x="718.0" y="118.3" width="8.5" height="180.7" fill="#176B67" opacity="0.72"/>
+<rect x="727.3" y="127.0" width="8.5" height="172.0" fill="#176B67" opacity="0.72"/>
+<rect x="736.5" y="142.9" width="8.5" height="156.1" fill="#176B67" opacity="0.72"/>
+<rect x="745.8" y="144.2" width="8.5" height="154.8" fill="#176B67" opacity="0.72"/>
+<rect x="755.1" y="178.0" width="8.5" height="121.0" fill="#176B67" opacity="0.72"/>
+<rect x="764.3" y="193.9" width="8.5" height="105.1" fill="#176B67" opacity="0.72"/>
+<rect x="773.6" y="209.0" width="8.5" height="90.0" fill="#176B67" opacity="0.72"/>
+<rect x="782.9" y="232.9" width="8.5" height="66.1" fill="#176B67" opacity="0.72"/>
+<rect x="792.1" y="242.3" width="8.5" height="56.7" fill="#176B67" opacity="0.72"/>
+<rect x="801.4" y="256.8" width="8.5" height="42.2" fill="#B83A2D" opacity="0.78"/>
+<rect x="810.6" y="268.9" width="8.5" height="30.1" fill="#B83A2D" opacity="0.78"/>
+<rect x="819.9" y="278.9" width="8.5" height="20.1" fill="#B83A2D" opacity="0.78"/>
+<rect x="829.2" y="281.1" width="8.5" height="17.9" fill="#B83A2D" opacity="0.78"/>
+<rect x="838.4" y="289.3" width="8.5" height="9.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="847.7" y="291.8" width="8.5" height="7.2" fill="#B83A2D" opacity="0.78"/>
+<rect x="857.0" y="292.0" width="8.5" height="7.0" fill="#B83A2D" opacity="0.78"/>
+<rect x="866.2" y="296.3" width="8.5" height="2.7" fill="#B83A2D" opacity="0.78"/>
+<rect x="875.5" y="296.0" width="8.5" height="3.0" fill="#B83A2D" opacity="0.78"/>
+<rect x="884.7" y="298.5" width="8.5" height="0.5" fill="#B83A2D" opacity="0.78"/>
+<line x1="718.6" y1="82" x2="718.6" y2="299" stroke="#003B73" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="722.6" y="92.0" width="104" height="17" rx="3" fill="#003B73"/>
+<text x="774.6" y="104.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">Ort: $1,29M</text>
+<line x1="804.7" y1="82" x2="804.7" y2="299" stroke="#C9821E" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="696.7" y="113.0" width="104" height="17" rx="3" fill="#C9821E"/>
+<text x="748.7" y="125.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">VaR95: $1,71M</text>
+<line x1="829.4" y1="82" x2="829.4" y2="299" stroke="#B83A2D" stroke-width="1.9" stroke-dasharray="5,3"/>
+<rect x="721.4" y="134.0" width="104" height="17" rx="3" fill="#B83A2D"/>
+<text x="773.4" y="146.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">CVaR95: $1,83M</text>
+<line x1="559.0" y1="299" x2="559.0" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="559.0" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$500K</text>
+<line x1="660.5" y1="299" x2="660.5" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="660.5" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,00M</text>
+<line x1="762.0" y1="299" x2="762.0" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="762.0" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$1,50M</text>
+<line x1="863.5" y1="299" x2="863.5" y2="303" stroke="#2C3E50" stroke-width="1"/>
+<text x="863.5" y="315" text-anchor="middle" font-size="9.2" fill="#2C3E50">$2,00M</text>
+<line x1="505" y1="82" x2="505" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="505" y1="299" x2="894" y2="299" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="699.5" y="339" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Toplam Maliyet TC(Q*) (USD)</text>
+<text x="469" y="190.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 469 190.5)">Senaryo Sayısı</text>
+<text x="699.5" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003B73">(b) Q* Noktasında Maliyet Dağılımı ve Kuyruk Riski</text>
+<text x="699.5" y="73" text-anchor="middle" font-size="8.4" fill="#64748B">Görünüm: ≤ $2,15M · Sağ uçta 9 aşırı senaryo (maks. $2,29M)</text>
+</svg></div><figcaption>Şekil 5: Riskten Kaçınan Yönetim (α = 0,50) E[TC(Q)] ve J(Q) ayrışması</figcaption></figure>
+
+  <h2 id="sec-4-3">4.3 Teslimat Gecikmesi Stres Analizi</h2>
+  <p>
+    Tedarik zinciri kesintilerine karşı karar duyarlılığını ölçmek amacıyla Baz Piyasa’daki
+    <span class="mono">λ<sub>L</sub> = 15 gün</span> etrafında beş seviyeli stres testi
+    (<span class="mono">7,5 – 11,3 – 15,0 – 18,8 – 22,5 gün</span>) ortak uniform örneklemle yürütülmüştür.
+    Şekil 6 ve Tablo 5’te görüldüğü üzere teslimat süresi 3 katına çıktığında optimum sipariş miktarı
+    265,14 tondan <strong>590,00 tona</strong> yükselmiş;
+    aynı aralıkta beklenen maliyet <span class="mono">$1.282.498,94</span>’den
+    <span class="mono">$1.288.903,88</span>’ye ve kuyruk riski
+    <span class="mono">CVaR<sub>95</sub></span> ise <span class="mono">$1.829.254,06</span>’den
+    <span class="mono">$1.843.440,13</span>’ye artmıştır. Monoton artan eğriler,
+    CRN ters-CDF Poisson tasarımının sayısal gürültü üretmeden temiz duyarlılık sinyali verdiğini doğrulamaktadır.
+  </p>
+
+  <figure class="fig-wrap" id="fig-6"><div class="fig-media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 376" width="920" height="376" font-family="Calibri, 'Segoe UI', Arial, sans-serif">
+<rect width="920" height="376" fill="#FFFFFF"/>
+<text x="460.0" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#003B73">5 Seviyeli Teslimat Gecikmesi Stres Analizi (CRN, seed=42)</text>
+<text x="460.0" y="39" text-anchor="middle" font-size="10.8" fill="#64748B">Baz Piyasa Senaryosu · λL ∈ {7,5, 11,25, 15,0, 18,75, 22,5} gün</text>
+<line x1="76" y1="292.4" x2="454" y2="292.4" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="295.9" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,30M</text>
+<line x1="76" y1="237.9" x2="454" y2="237.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="241.4" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,35M</text>
+<line x1="76" y1="183.4" x2="454" y2="183.4" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="186.9" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,40M</text>
+<line x1="76" y1="128.9" x2="454" y2="128.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="70" y="132.4" text-anchor="end" font-size="9.5" fill="#2C3E50">$1,45M</text>
+<line x1="165.1" y1="86" x2="165.1" y2="324" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="165.1" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">500</text>
+<line x1="261.4" y1="86" x2="261.4" y2="324" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="261.4" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.000</text>
+<line x1="357.7" y1="86" x2="357.7" y2="324" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="357.7" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">1.500</text>
+<line x1="454.0" y1="86" x2="454.0" y2="324" stroke="#E2E8F0" stroke-width="0.7"/>
+<text x="454.0" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">2.000</text>
+<polyline points="76.0,238.8 76.4,241.7 76.8,244.5 77.2,247.3 77.7,250.1 78.2,252.9 78.7,255.6 79.2,258.3 79.8,261.0 80.4,263.7 81.0,266.4 81.7,269.1 82.4,271.7 83.1,274.4 83.9,277.0 84.7,279.7 85.6,282.3 86.5,284.8 87.5,287.3 88.5,289.8 89.6,292.2 90.7,294.5 91.9,296.7 93.1,298.7 94.5,300.7 95.9,302.5 97.3,304.1 98.9,305.6 100.5,306.9 102.2,308.0 104.1,308.9 106.0,309.7 108.0,310.3 110.1,310.8 112.4,311.1 114.7,311.3 117.2,311.4 119.8,311.5 122.6,311.4 125.5,311.3 128.6,311.2 131.9,310.9 135.3,310.7 138.9,310.4 142.7,310.0 146.7,309.6 151.0,309.2 155.4,308.8 160.1,308.2 165.1,307.7 170.9,307.0 176.6,306.4 182.4,305.7 188.2,305.0 194.0,304.2 199.8,303.5 205.5,302.8 211.3,302.0 217.1,301.3 222.9,300.5 228.6,299.8 234.4,299.0 240.2,298.3 246.0,297.5 251.8,296.7 257.5,296.0 263.3,295.2 269.1,294.4 274.9,293.6 280.6,292.8 286.4,292.0 292.2,291.3 298.0,290.5 303.8,289.7 309.5,288.9 315.3,288.1 321.1,287.3 326.9,286.5 332.7,285.7 338.4,284.9 344.2,284.1 350.0,283.3 355.8,282.5 361.5,281.7 367.3,280.9 373.1,280.1 378.9,279.3 384.7,278.5 390.4,277.7 396.2,276.9 402.0,276.1 407.8,275.3 413.6,274.5 419.3,273.7 425.1,272.9 430.9,272.1 436.7,271.3 442.4,270.5 448.2,269.7 454.0,268.9" fill="none" stroke="#176B67" stroke-width="2.1"/>
+<line x1="76" y1="78" x2="90" y2="78" stroke="#176B67" stroke-width="2.5"/>
+<text x="94" y="81.5" font-size="8.4" font-weight="700" fill="#2C3E50">7,5 g</text>
+<polyline points="76.0,204.8 76.4,207.7 76.8,210.6 77.2,213.5 77.7,216.3 78.2,219.1 78.7,221.9 79.2,224.7 79.8,227.5 80.4,230.3 81.0,233.2 81.7,236.0 82.4,238.9 83.1,241.9 83.9,244.8 84.7,247.9 85.6,250.9 86.5,254.1 87.5,257.2 88.5,260.4 89.6,263.7 90.7,267.0 91.9,270.4 93.1,273.7 94.5,277.1 95.9,280.4 97.3,283.7 98.9,286.9 100.5,289.9 102.2,292.9 104.1,295.7 106.0,298.3 108.0,300.7 110.1,302.8 112.4,304.6 114.7,306.2 117.2,307.5 119.8,308.5 122.6,309.3 125.5,309.8 128.6,310.1 131.9,310.3 135.3,310.3 138.9,310.1 142.7,309.9 146.7,309.6 151.0,309.2 155.4,308.7 160.1,308.2 165.1,307.7 170.9,307.0 176.6,306.4 182.4,305.7 188.2,305.0 194.0,304.2 199.8,303.5 205.5,302.8 211.3,302.0 217.1,301.3 222.9,300.5 228.6,299.8 234.4,299.0 240.2,298.3 246.0,297.5 251.8,296.7 257.5,296.0 263.3,295.2 269.1,294.4 274.9,293.6 280.6,292.8 286.4,292.0 292.2,291.3 298.0,290.5 303.8,289.7 309.5,288.9 315.3,288.1 321.1,287.3 326.9,286.5 332.7,285.7 338.4,284.9 344.2,284.1 350.0,283.3 355.8,282.5 361.5,281.7 367.3,280.9 373.1,280.1 378.9,279.3 384.7,278.5 390.4,277.7 396.2,276.9 402.0,276.1 407.8,275.3 413.6,274.5 419.3,273.7 425.1,272.9 430.9,272.1 436.7,271.3 442.4,270.5 448.2,269.7 454.0,268.9" fill="none" stroke="#476A91" stroke-width="2.1"/>
+<line x1="152" y1="78" x2="166" y2="78" stroke="#476A91" stroke-width="2.5"/>
+<text x="170" y="81.5" font-size="8.4" font-weight="700" fill="#2C3E50">11,25 g</text>
+<polyline points="76.0,170.8 76.4,173.8 76.8,176.7 77.2,179.5 77.7,182.3 78.2,185.2 78.7,188.0 79.2,190.8 79.8,193.6 80.4,196.4 81.0,199.3 81.7,202.2 82.4,205.1 83.1,208.1 83.9,211.1 84.7,214.2 85.6,217.3 86.5,220.6 87.5,223.9 88.5,227.3 89.6,230.8 90.7,234.4 91.9,238.1 93.1,241.9 94.5,245.8 95.9,249.8 97.3,254.0 98.9,258.1 100.5,262.4 102.2,266.7 104.1,270.9 106.0,275.2 108.0,279.3 110.1,283.4 112.4,287.2 114.7,290.9 117.2,294.3 119.8,297.3 122.6,300.1 125.5,302.4 128.6,304.3 131.9,305.9 135.3,307.0 138.9,307.8 142.7,308.3 146.7,308.5 151.0,308.5 155.4,308.4 160.1,308.0 165.1,307.6 170.9,307.0 176.6,306.3 182.4,305.7 188.2,305.0 194.0,304.2 199.8,303.5 205.5,302.8 211.3,302.0 217.1,301.3 222.9,300.5 228.6,299.8 234.4,299.0 240.2,298.3 246.0,297.5 251.8,296.7 257.5,296.0 263.3,295.2 269.1,294.4 274.9,293.6 280.6,292.8 286.4,292.0 292.2,291.3 298.0,290.5 303.8,289.7 309.5,288.9 315.3,288.1 321.1,287.3 326.9,286.5 332.7,285.7 338.4,284.9 344.2,284.1 350.0,283.3 355.8,282.5 361.5,281.7 367.3,280.9 373.1,280.1 378.9,279.3 384.7,278.5 390.4,277.7 396.2,276.9 402.0,276.1 407.8,275.3 413.6,274.5 419.3,273.7 425.1,272.9 430.9,272.1 436.7,271.3 442.4,270.5 448.2,269.7 454.0,268.9" fill="none" stroke="#003B73" stroke-width="2.1"/>
+<line x1="228" y1="78" x2="242" y2="78" stroke="#003B73" stroke-width="2.5"/>
+<text x="246" y="81.5" font-size="8.4" font-weight="700" fill="#2C3E50">15,0 g</text>
+<polyline points="76.0,136.7 76.4,139.6 76.8,142.5 77.2,145.4 77.7,148.2 78.2,151.0 78.7,153.8 79.2,156.6 79.8,159.5 80.4,162.3 81.0,165.1 81.7,168.0 82.4,171.0 83.1,173.9 83.9,177.0 84.7,180.1 85.6,183.3 86.5,186.5 87.5,189.8 88.5,193.3 89.6,196.8 90.7,200.5 91.9,204.3 93.1,208.2 94.5,212.3 95.9,216.5 97.3,220.9 98.9,225.4 100.5,230.0 102.2,234.8 104.1,239.8 106.0,244.9 108.0,250.1 110.1,255.3 112.4,260.6 114.7,265.9 117.2,271.1 119.8,276.2 122.6,281.0 125.5,285.6 128.6,289.8 131.9,293.6 135.3,297.0 138.9,299.8 142.7,302.1 146.7,303.9 151.0,305.2 155.4,306.0 160.1,306.5 165.1,306.6 170.9,306.4 176.6,306.0 182.4,305.5 188.2,304.9 194.0,304.2 199.8,303.5 205.5,302.8 211.3,302.0 217.1,301.3 222.9,300.5 228.6,299.8 234.4,299.0 240.2,298.3 246.0,297.5 251.8,296.7 257.5,296.0 263.3,295.2 269.1,294.4 274.9,293.6 280.6,292.8 286.4,292.0 292.2,291.3 298.0,290.5 303.8,289.7 309.5,288.9 315.3,288.1 321.1,287.3 326.9,286.5 332.7,285.7 338.4,284.9 344.2,284.1 350.0,283.3 355.8,282.5 361.5,281.7 367.3,280.9 373.1,280.1 378.9,279.3 384.7,278.5 390.4,277.7 396.2,276.9 402.0,276.1 407.8,275.3 413.6,274.5 419.3,273.7 425.1,272.9 430.9,272.1 436.7,271.3 442.4,270.5 448.2,269.7 454.0,268.9" fill="none" stroke="#C9821E" stroke-width="2.1"/>
+<line x1="304" y1="78" x2="318" y2="78" stroke="#C9821E" stroke-width="2.5"/>
+<text x="322" y="81.5" font-size="8.4" font-weight="700" fill="#2C3E50">18,75 g</text>
+<polyline points="76.0,102.7 76.4,105.6 76.8,108.5 77.2,111.4 77.7,114.2 78.2,117.0 78.7,119.8 79.2,122.6 79.8,125.5 80.4,128.3 81.0,131.1 81.7,134.0 82.4,137.0 83.1,139.9 83.9,143.0 84.7,146.1 85.6,149.3 86.5,152.5 87.5,155.9 88.5,159.3 89.6,162.9 90.7,166.6 91.9,170.4 93.1,174.3 94.5,178.4 95.9,182.7 97.3,187.1 98.9,191.7 100.5,196.5 102.2,201.5 104.1,206.7 106.0,212.0 108.0,217.6 110.1,223.4 112.4,229.3 114.7,235.5 117.2,241.7 119.8,248.0 122.6,254.4 125.5,260.7 128.6,266.9 131.9,272.8 135.3,278.4 138.9,283.7 142.7,288.4 146.7,292.6 151.0,296.2 155.4,299.0 160.1,301.2 165.1,302.8 170.9,303.9 176.6,304.4 182.4,304.5 188.2,304.3 194.0,303.8 199.8,303.3 205.5,302.7 211.3,302.0 217.1,301.3 222.9,300.5 228.6,299.8 234.4,299.0 240.2,298.3 246.0,297.5 251.8,296.7 257.5,296.0 263.3,295.2 269.1,294.4 274.9,293.6 280.6,292.8 286.4,292.0 292.2,291.3 298.0,290.5 303.8,289.7 309.5,288.9 315.3,288.1 321.1,287.3 326.9,286.5 332.7,285.7 338.4,284.9 344.2,284.1 350.0,283.3 355.8,282.5 361.5,281.7 367.3,280.9 373.1,280.1 378.9,279.3 384.7,278.5 390.4,277.7 396.2,276.9 402.0,276.1 407.8,275.3 413.6,274.5 419.3,273.7 425.1,272.9 430.9,272.1 436.7,271.3 442.4,270.5 448.2,269.7 454.0,268.9" fill="none" stroke="#B83A2D" stroke-width="2.1"/>
+<line x1="380" y1="78" x2="394" y2="78" stroke="#B83A2D" stroke-width="2.5"/>
+<text x="398" y="81.5" font-size="8.4" font-weight="700" fill="#2C3E50">22,5 g</text>
+<line x1="76" y1="86" x2="76" y2="324" stroke="#2C3E50" stroke-width="1.3"/>
+<line x1="76" y1="324" x2="454" y2="324" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="265.0" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Sipariş Miktarı Q (ton)</text>
+<text x="18" y="205.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50" transform="rotate(-90 18 205.0)">E[TC(Q)] (USD)</text>
+<text x="265.0" y="64" text-anchor="middle" font-size="10.3" font-weight="700" fill="#003B73">(a) Teslimat Süresine Göre Maliyet Eğrileri</text>
+<line x1="520" y1="218.8" x2="840" y2="218.8" stroke="#E2E8F0" stroke-width="1"/>
+<text x="514" y="222.3" text-anchor="end" font-size="9.5" fill="#176B67" font-weight="700">400</text>
+<line x1="520" y1="108.1" x2="840" y2="108.1" stroke="#E2E8F0" stroke-width="1"/>
+<text x="514" y="111.6" text-anchor="end" font-size="9.5" fill="#176B67" font-weight="700">600</text>
+<text x="846" y="280.4" text-anchor="start" font-size="9.2" fill="#B83A2D" font-weight="700">$1,830M</text>
+<text x="846" y="170.8" text-anchor="start" font-size="9.2" fill="#B83A2D" font-weight="700">$1,840M</text>
+<polyline points="553.7,293.5 616.8,258.9 680.0,204.1 743.2,163.5 806.3,113.7" fill="none" stroke="#176B67" stroke-width="2.6"/>
+<polyline points="553.7,285.1 616.8,241.3 680.0,219.4 743.2,163.3 806.3,129.6" fill="none" stroke="#B83A2D" stroke-width="2.6" stroke-dasharray="6,3"/>
+<circle cx="553.7" cy="293.5" r="4.5" fill="#176B67" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="549.7" y="281.1" width="8" height="8" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="534.7" y="300.0" width="38" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="553.7" y="309.5" text-anchor="middle" font-size="8.6" font-weight="700" fill="#176B67">265</text>
+<rect x="529.7" y="265.6" width="48" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="553.7" y="275.1" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B83A2D">$1,829M</text>
+<circle cx="616.8" cy="258.9" r="4.5" fill="#176B67" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="612.8" y="237.3" width="8" height="8" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="597.8" y="265.4" width="38" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="616.8" y="274.9" text-anchor="middle" font-size="8.6" font-weight="700" fill="#176B67">328</text>
+<rect x="592.8" y="221.8" width="48" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="616.8" y="231.3" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B83A2D">$1,833M</text>
+<circle cx="680.0" cy="204.1" r="4.5" fill="#176B67" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="676.0" y="215.4" width="8" height="8" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="661.0" y="184.6" width="38" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="680.0" y="194.1" text-anchor="middle" font-size="8.6" font-weight="700" fill="#176B67">427</text>
+<rect x="656.0" y="225.9" width="48" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="680.0" y="235.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B83A2D">$1,835M</text>
+<circle cx="743.2" cy="163.5" r="4.5" fill="#176B67" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="739.2" y="159.3" width="8" height="8" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="724.2" y="170.0" width="38" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="743.2" y="179.5" text-anchor="middle" font-size="8.6" font-weight="700" fill="#176B67">500</text>
+<rect x="719.2" y="143.8" width="48" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="743.2" y="153.3" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B83A2D">$1,840M</text>
+<circle cx="806.3" cy="113.7" r="4.5" fill="#176B67" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="802.3" y="125.6" width="8" height="8" fill="#B83A2D" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="787.3" y="94.2" width="38" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="806.3" y="103.7" text-anchor="middle" font-size="8.6" font-weight="700" fill="#176B67">590</text>
+<rect x="782.3" y="136.1" width="48" height="12" rx="2" fill="#FFFFFF" opacity="0.92"/>
+<text x="806.3" y="145.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#B83A2D">$1,843M</text>
+<text x="553.7" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">7,5</text>
+<text x="616.8" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">11,25</text>
+<text x="680.0" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">15,0</text>
+<text x="743.2" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">18,75</text>
+<text x="806.3" y="340" text-anchor="middle" font-size="9.5" fill="#2C3E50">22,5</text>
+<line x1="562" y1="78" x2="582" y2="78" stroke="#176B67" stroke-width="2.6"/>
+<text x="587" y="81.5" font-size="9" font-weight="700" fill="#176B67">Optimum Q* (ton)</text>
+<line x1="690" y1="78" x2="710" y2="78" stroke="#B83A2D" stroke-width="2.6" stroke-dasharray="5,3"/>
+<text x="715" y="81.5" font-size="9" font-weight="700" fill="#B83A2D">CVaR %95 (USD)</text>
+<line x1="520" y1="86" x2="520" y2="324" stroke="#176B67" stroke-width="1.3"/>
+<line x1="840" y1="86" x2="840" y2="324" stroke="#B83A2D" stroke-width="1.3"/>
+<line x1="520" y1="324" x2="840" y2="324" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="680.0" y="360" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2C3E50">Ortalama Teslimat Süresi λL (gün)</text>
+<text x="482" y="205.0" text-anchor="middle" font-size="10" font-weight="700" fill="#176B67" transform="rotate(-90 482 205.0)">Optimum Q* (ton)</text>
+<text x="906" y="205.0" text-anchor="middle" font-size="10" font-weight="700" fill="#B83A2D" transform="rotate(90 906 205.0)">CVaR %95 (USD)</text>
+<text x="680.0" y="64" text-anchor="middle" font-size="10.3" font-weight="700" fill="#003B73">(b) Optimum Q* ve Kuyruk Riski (CVaR %95)</text>
+</svg></div><figcaption>Şekil 6: Beş seviyeli teslimat gecikmesi stres analizi ve çift eksenli Q*–CVaR grafiği</figcaption></figure>
+
+  <div class="table-wrap" id="tab-5">
+    <div class="table-caption">Tablo 5: Beş seviyeli teslimat gecikmesi stres analizi sonuçları (Baz Piyasa, CRN, seed=42)</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="tc" style="width:26%;">Ortalama Teslimat λ<sub>L</sub></th>
+          <th class="tr" style="width:22%;">Optimum Q* (ton)</th>
+          <th class="tr" style="width:26%;">Beklenen Maliyet E[TC(Q*)]</th>
+          <th class="tr" style="width:26%;">CVaR %95 (USD)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='tc'>7,5 gün</td><td class='tr'>265,14</td><td class='tr'>$1.282.498,94</td><td class='tr'>$1.829.254,06</td></tr>
+<tr><td class='tc'>11,2 gün</td><td class='tr'>327,57</td><td class='tr'>$1.283.611,44</td><td class='tr'>$1.833.247,66</td></tr>
+<tr><td class='tc'>15,0 gün (Baz)</td><td class='tr'>426,67</td><td class='tr'>$1.285.191,77</td><td class='tr'>$1.835.245,97</td></tr>
+<tr><td class='tc'>18,8 gün</td><td class='tr'>500,00</td><td class='tr'>$1.286.981,31</td><td class='tr'>$1.840.363,40</td></tr>
+<tr><td class='tc'>22,5 gün</td><td class='tr'>590,00</td><td class='tr'>$1.288.903,88</td><td class='tr'>$1.843.440,13</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sec-4-4">4.4 Canlı Web Uygulaması Arayüz Doğrulaması</h2>
+  <p>
+    Geliştirilen Karar Destek Sistemi, Streamlit Community Cloud üzerinde kamuya açık olarak yayınlanmıştır
+    (<a href="https://mat4902-aluminyum-dss.streamlit.app/" style="color:#003B73;">https://mat4902-aluminyum-dss.streamlit.app/</a>). Şekil 7,
+    <span class="mono">18.12.2026</span> tarihinde alınmış <em>Riskten Kaçınan Yönetim</em>
+    (<span class="mono">α = 0,50</span>) ekran görüntüsüdür. Görseldeki canlı fiyat ve KPI değerleri o anın
+    görüntüsüne aittir; yerel deney sonuçlarıyla aynı veri çalıştırması değildir ve bugün için güncel değer
+    iddiası taşımaz. Canlı fiyat değiştiğinde <span class="mono">α &gt; 0</span> için optimum miktar da değişebilir;
+    Bölüm 2.4’teki fiyat değişmezliği yalnızca <span class="mono">α = 0</span> koşulunda geçerlidir.
+  </p>
+
+  <figure class="fig-wrap" id="fig-7"><div class="fig-media"><img src="file:///C:/Users/HP/OneDrive/Masa%C3%BCst%C3%BC/MAT4902_Karar_Destek_Sistemi/_build/ui_live_app.png" alt="Canlı Streamlit DSS Görünümü" style="max-height:84mm;"></div><figcaption>Şekil 7: Canlı Streamlit web uygulamasının 18.12.2026 tarihli arşiv görüntüsü (Riskten Kaçınan Yönetim)</figcaption></figure>
+</section>
+
+<!-- ==================== BÖLÜM 5: SONUÇLAR ==================== -->
+<section class="page-break">
+  <h1 id="sec-5" style="margin-top:0;">5. Sonuçlar, Kısıtlar ve Gelecek Çalışmalar</h1>
+
+  <h2 id="sec-5-1" style="margin-top:7pt;">5.1 Genel Değerlendirme ve Uygulama Alanları</h2>
+  <p>
+    MAT 4902 kapsamında, MAT 4901’de kurulan tek dosyalı deterministik-teslimatlı MATLAB prototipi; dört katmanlı,
+    otomatik testlerle doğrulanmış, canlı piyasa verisi ve güvenli fallback mekanizmasına sahip bir Python/Streamlit
+    Karar Destek Sistemine dönüştürülmüştür. Sistemin öne çıkan mühendislik katkıları şunlardır:
+  </p>
+  <ul style="font-size:10.6pt; line-height:1.18;">
+    <li><strong>Kuyruk riski duyarlı karar üretimi:</strong> Klasik EOQ’nun yalnızca sabit dengeye odaklanan yapısının
+      ötesine geçilerek, Kriz / Kalın Kuyruk senaryosunda $242.622,56 (%15,68)
+      düzeyinde beklenen maliyet tasarrufu sağlayan dayanıklı sipariş politikası üretilmiştir.</li>
+    <li><strong>Hızlı ve tekrarlanabilir sayısal motor:</strong> CRN (<span class="mono">seed=42</span>), vektörize
+      NumPy hesaplaması ve <span class="mono">O(N)</span> <span class="mono">np.partition</span> CVaR sayesinde
+      <span class="mono">N = 10.000</span> simülasyon ve beş seviyeli stres analizi ortalama
+      205,46 ms’de tamamlanmaktadır.</li>
+    <li><strong>Yönetim ve saha uyumu:</strong> Tek tıkla çalışabilen üç hazır senaryo, UTF-8 BOM CSV ve TXT yönetici
+      özeti dışa aktarımı sayesinde sistem; alüminyum dışında bakır, çelik, kimyasal hammadde ve enerji yoğun üretim
+      tesislerinin satın alma birimlerinde doğrudan uyarlanabilir niteliktedir.</li>
+  </ul>
+
+  <h2 id="sec-5-2" style="margin-top:7pt;">5.2 Model Kısıtları ve Gelecek Çalışma Önerileri</h2>
+  <p style="font-size:10.6pt; margin-bottom:4pt;">
+    Model çıktılarının doğru yorumlanabilmesi için aşağıdaki varsayım ve kısıtların açıkça dikkate alınması
+    gerekmektedir:
+  </p>
+  <ul style="font-size:10.5pt; line-height:1.16;">
+    <li><strong>Tek ürün ve tek dönem yapısı:</strong> Mevcut formülasyon dönemler arası envanter devrini ve çoklu
+      hammadde korelasyonlarını modellememektedir.</li>
+    <li><strong><span class="mono">ALI=F</span> vadeli fiyat ile fiziki/yerel maliyet farkı:</strong> Kullanılan
+      USD/ton vadeli kontrat fiyatı; LME nakit fiyatı, bölgesel teslim primleri (<em>premium</em>), gümrük, navlun
+      ve kur riski (USD/TRY) bileşenlerini doğrudan içermez. Yerel referans seri kullanıldığında ise bu veri seti
+      resmi LME/TÜİK fiyat serisi olarak yorumlanmamalıdır.</li>
+    <li><strong>Sabit elde tutma maliyeti (<span class="mono">h</span>):</strong> Gerçekte finansman/sermaye maliyeti
+      fiyatla birlikte değişmektedir; mevcut modelde <span class="mono">h</span> fiyat düzeyinden bağımsız sabit kabul
+      edilmiştir.</li>
+    <li><strong>Depo ve bütçe kısıtsızlığı:</strong> Arama uzayı kapasite, minimum sipariş miktarı (MOQ) veya işletme
+      sermayesi tavanı gibi operasyonel kısıtlar içermemektedir.</li>
+  </ul>
+  <p style="font-size:10.5pt; line-height:1.16; margin-bottom:6pt;">
+    Gelecek çalışmalarda öncelikli geliştirme eksenleri; (i) elde tutma maliyetinin fiyata bağlı dinamik
+    <span class="mono">h(P<sub>t</sub>)</span> şeklinde modellenmesi, (ii) çok dönemli <span class="mono">(s, S)</span>
+    veya <span class="mono">(r, Q)</span> envanter politikalarına geçiş, (iii) depo/bütçe kısıtlı çoklu hammadde
+    portföylerinde genetik algoritma (GA) veya parçacık sürü optimizasyonu (PSO) kullanımı, (iv) LME ve TCMB EVDS
+    üzerinden kur entegrasyonu ve (v) MAT 4901 Bölüm 5.1’de de önerilen makine öğrenmesi/LSTM tabanlı dinamik
+    <span class="mono">(μ, σ)</span> parametre tahminidir.
+  </p>
+
+  <h1 id="sec-6" style="margin:8pt 0 5pt 0;">6. Kaynaklar</h1>
+  <div class="ref-item">[1] Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</div>
+  <div class="ref-item">[2] Law, A. M. (2015). <em>Simulation Modeling and Analysis</em> (5th ed.). McGraw-Hill Education.</div>
+  <div class="ref-item">[3] Bahar, E. (2026). <em>Belirsizlik ve Enflasyon Altında Maliyet Minimizasyonu: Monte Carlo Simülasyonu Uygulaması</em> [MAT 4901 Tasarım Projesi I Raporu]. İstanbul Teknik Üniversitesi, Matematik Mühendisliği Bölümü.</div>
+  <div class="ref-item">[4] Yahoo Finance. (2026). <em>Aluminum Futures (ALI=F) — Historical Monthly Market Data</em>. https://finance.yahoo.com/quote/ALI=F (Son erişim tarihi: 19.12.2026).</div>
+  <div class="ref-item">[5] Aroussi, R. (2026). <em>yfinance: Download market data from Yahoo! Finance API</em>. https://github.com/ranaroussi/yfinance (Son erişim tarihi: 19.12.2026).</div>
+  <div class="ref-item">[6] Harris, C. R., et al. (2020). Array programming with NumPy. <em>Nature</em>, 585, 357–362. https://numpy.org/doc/stable/ (Son erişim tarihi: 19.12.2026).</div>
+  <div class="ref-item">[7] Rockafellar, R. T., &amp; Uryasev, S. (2000). Optimization of conditional value-at-risk. <em>Journal of Risk</em>, 2(3), 21–41.</div>
+  <div class="ref-item">[8] Streamlit Inc. (2026). <em>Streamlit Documentation (st.cache_data &amp; AppTest API Reference)</em>. https://docs.streamlit.io/ (Son erişim tarihi: 19.12.2026).</div>
+  <div class="ref-item">[9] Ross, S. M. (2022). <em>Simulation</em> (6th ed.). Academic Press.</div>
+</section>
+
+<!-- ==================== EK-1 ==================== -->
+<section class="page-break">
+  <h1 id="sec-ek1">EK-1: Çekirdek Algoritma Özeti ve Erişim Bilgileri</h1>
+  <p>
+    Rapor hacmini korumak amacıyla tüm kaynak kodların tam metni yerine <span class="mono">simulation_engine.py</span>
+    içindeki üç kritik hesaplama çekirdeği aşağıda özetlenmiştir. Projenin çalışan web arayüzüne ve tam dosya yapısına
+    aşağıdaki QR kod ve bağlantı üzerinden erişilebilir.
+  </p>
+
+  <h3>1. Ortak Rastgele Sayılar (CRN) ve Varyans Normalize Student-t Şoku</h3>
+    <pre class="code-box">demand_seed, inflation_seed, lead_seed, student_scale_seed = np.random.SeedSequence(seed).spawn(4)
+  demand_rng = np.random.default_rng(demand_seed)
+  inflation_rng = np.random.default_rng(inflation_seed)
+  lead_rng = np.random.default_rng(lead_seed)
+  normal_inflation_shock = inflation_rng.standard_normal(n_scenarios)
+  if distribution == "Student-t Dağılımı":
+    scale_rng = np.random.default_rng(student_scale_seed)
+    chi_square = scale_rng.chisquare(STUDENT_T_DF, n_scenarios)
+    inflation_shock = (
+      normal_inflation_shock
+      / np.sqrt(chi_square / STUDENT_T_DF)
+      * np.sqrt((STUDENT_T_DF - 2) / STUDENT_T_DF)
+    )
+  else:
+    inflation_shock = normal_inflation_shock</pre>
+
+  <h3>2. Vektörize Broadcasting Maliyet Matrisi</h3>
+  <pre class="code-box">demand = demand[:, None]
+lead_days = lead_days[:, None]
+inflation = np.maximum(-0.95, mean_inflation + sigma_inflation * inflation_shock)[:, None]
+q = quantities[None, :]
+purchase_cost = base_price * (1.0 + inflation) * demand
+holding = holding_cost * q / 2.0
+ordering = fixed_order_cost * demand / q
+shortage = np.maximum(0.0, demand * (lead_days / 30.0) - q)
+total_cost = purchase_cost + holding + ordering + stockout_penalty * shortage</pre>
+
+  <h3>3. O(N) Karmaşıklıklı np.partition ile CVaR (%95)</h3>
+  <pre class="code-box">def _cvar_95_by_quantity(cost_matrix: np.ndarray) -> np.ndarray:
+    tail_count = max(1, int(np.ceil(0.05 * cost_matrix.shape[0])))
+    tail_start = cost_matrix.shape[0] - tail_count
+    worst_costs = np.partition(cost_matrix, tail_start, axis=0)[tail_start:, :]
+    return worst_costs.mean(axis=0)</pre>
+
+  <div class="qr-box">
+    <img src="file:///C:/Users/HP/OneDrive/Masa%C3%BCst%C3%BC/MAT4902_Karar_Destek_Sistemi/_build/qr_live_app.png" alt="Canlı DSS QR Kodu">
+    <div>
+      <div style="font-weight:700; color:#003B73; font-size:11pt; margin-bottom:2pt;">Canlı Karar Destek Sistemi ve Yeniden Üretilebilirlik</div>
+      <div style="font-size:9.8pt; color:#2C3E50; line-height:1.35;">
+        <strong>Canlı Web Adresi:</strong> <a href="https://mat4902-aluminyum-dss.streamlit.app/" style="color:#176B67;">https://mat4902-aluminyum-dss.streamlit.app/</a><br>
+        <strong>Yerel Çalıştırma:</strong> <span class="mono">streamlit run app.py</span> · <strong>Doğrulama:</strong> <span class="mono">pytest -v</span> (28/28 geçti)<br>
+        <strong>Sabit Çekirdek Dosyaları:</strong> <span class="mono">app.py</span>, <span class="mono">data_loader.py</span>, <span class="mono">simulation_engine.py</span>, <span class="mono">test_project.py</span>, <span class="mono">test_app.py</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

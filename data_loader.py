@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import pandas as pd
 
+
+logger = logging.getLogger(__name__)
 
 # Canlı kaynağa erişilemediğinde kullanılacak, yaklaşık aylık USD/ton referansları.
 # Bu gömülü seri sunum amaçlıdır; resmi LME/TÜİK verisi olarak yorumlanmamalıdır.
@@ -37,7 +40,7 @@ def _summarize_history(prices: pd.Series, source: str, message: str) -> dict[str
 
 def _fallback_data() -> dict[str, Any]:
     dates = pd.date_range(
-        end=pd.Timestamp.today().normalize(),
+        start=pd.Timestamp("2023-12-31"),
         periods=len(_REFERENCE_PRICES),
         freq=pd.offsets.MonthEnd(),
     )
@@ -71,4 +74,5 @@ def load_aluminum_market_data(period: str = "5y") -> dict[str, Any]:
             "Canlı ALI=F COMEX alüminyum vadeli fiyatı (USD/ton) kullanılıyor.",
         )
     except Exception:  # Ağ, sağlayıcı ve sembol hatalarında uygulama çalışmaya devam eder.
+        logger.exception("Yahoo Finance verisi alınamadı; yerel referans seriye geçiliyor.")
         return _fallback_data()

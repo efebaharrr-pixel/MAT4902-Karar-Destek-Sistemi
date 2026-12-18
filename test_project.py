@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import logging
+import sys
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
-from data_loader import _fallback_data
+from data_loader import _fallback_data, load_aluminum_market_data
 from simulation_engine import (
     build_quantity_grid,
     delivery_stress_analysis,
@@ -213,6 +217,25 @@ def test_fallback_marks_reference_series_not_live():
     assert "Canlı piyasa verisi alınamadı" in market["message"]
     assert "ValueError" not in market["message"]
     assert len(market["history"]) > 0
+    assert market["history"]["Tarih"].iloc[0].strftime("%Y-%m-%d") == "2023-12-31"
+    assert market["history"]["Tarih"].iloc[-1].strftime("%Y-%m-%d") == "2026-11-30"
+
+
+def test_market_load_failure_is_logged_before_fallback(monkeypatch, caplog):
+    class UnavailableTicker:
+        def __init__(self, symbol):
+            self.symbol = symbol
+
+        def history(self, **kwargs):
+            raise RuntimeError("simulated provider outage")
+
+    monkeypatch.setitem(sys.modules, "yfinance", SimpleNamespace(Ticker=UnavailableTicker))
+
+    with caplog.at_level(logging.ERROR, logger="data_loader"):
+        market = load_aluminum_market_data()
+
+    assert market["source"] == "Yerel referans veri seti"
+    assert "simulated provider outage" in caplog.text
 
 
 def test_invalid_scenarios_are_rejected():
@@ -249,6 +272,24 @@ def test_invalid_cost_parameters_are_rejected():
         return
 
     raise AssertionError("Negatif birim fiyat kabul edilmemelidir.")
+
+
+@pytest.mark.parametrize("mean_demand", [-1.0, np.nan, np.inf])
+def test_optimizer_rejects_invalid_mean_demand(mean_demand):
+    scenarios = generate_scenarios(100, 500, 100, 0.04, 15, seed=42)
+
+    with pytest.raises(ValueError, match="Ortalama talep"):
+        optimize_order_quantity(
+            np.array([100.0, 200.0]),
+            scenarios,
+            base_price=2500.0,
+            mean_demand=mean_demand,
+            mean_inflation=0.01,
+            sigma_inflation=0.04,
+            holding_cost=50.0,
+            fixed_order_cost=2500.0,
+            stockout_penalty=500.0,
+        )
 
 
 def test_scenario_rejects_nan_or_non_integer_count():
@@ -298,6 +339,9 @@ def test_crn_invariance_between_normal_and_student_t_at_alpha_zero():
     assert not np.array_equal(
         normal_scenarios["inflation_shock"], student_scenarios["inflation_shock"]
     )
+    assert np.corrcoef(
+        normal_scenarios["inflation_shock"], student_scenarios["inflation_shock"]
+    )[0, 1] > 0.85
 
     quantities = build_quantity_grid(500.0, 15.0, 2500.0, 50.0)
     common = {
@@ -314,6 +358,10 @@ def test_crn_invariance_between_normal_and_student_t_at_alpha_zero():
     student_result = optimize_order_quantity(quantities, student_scenarios, **common)
 
     assert normal_result["q_star"] == student_result["q_star"]
+    expected_cost_differences = (
+        normal_result["expected_costs"] - student_result["expected_costs"]
+    )
+    assert np.allclose(expected_cost_differences, expected_cost_differences[0], atol=1e-8)
 
 
 def test_mat4901_continuity_without_stockout_or_lead_time():

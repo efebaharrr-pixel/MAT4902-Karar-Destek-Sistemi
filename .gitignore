@@ -21,3 +21,8 @@ test-results/
 
 # Streamlit
 tmp/
+
+# Local build-only dependencies and rendered QA sheets
+/_build/docx_media/
+/_build/_pylibs/
+/_build/qa_pages/

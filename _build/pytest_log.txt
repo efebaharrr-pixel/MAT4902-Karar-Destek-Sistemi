@@ -1,0 +1,38 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\HP\OneDrive\Masaüstü\MAT4902_Karar_Destek_Sistemi\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\HP\OneDrive\Masaüstü\MAT4902_Karar_Destek_Sistemi
+configfile: pytest.ini
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collecting ... collected 28 items
+
+test_app.py::test_app_starts_without_exceptions PASSED                   [  3%]
+test_app.py::test_app_has_expected_controls PASSED                       [  7%]
+test_app.py::test_kpi_metrics_render_in_requested_order PASSED           [ 10%]
+test_app.py::test_scenario_presets_update_widgets_and_allow_manual_changes PASSED [ 14%]
+test_app.py::test_crisis_to_base_preset_resets_base_parameters PASSED    [ 17%]
+test_app.py::test_crisis_to_risk_averse_preset_resets_crisis_parameters PASSED [ 21%]
+test_app.py::test_app_runs_after_form_submission PASSED                  [ 25%]
+test_app.py::test_app_handles_zero_variability_lead_time_penalty_and_full_cvar PASSED [ 28%]
+test_app.py::test_data_mode_transitions_and_market_reset_sync_session_state PASSED [ 32%]
+test_project.py::test_scenarios_are_reproducible_and_valid PASSED        [ 35%]
+test_project.py::test_student_t_inflation_shock_has_unit_variance PASSED [ 39%]
+test_project.py::test_optimization_is_reproducible_and_q_is_in_grid PASSED [ 42%]
+test_project.py::test_vectorized_costs_and_partition_cvar_match_scalar_reference PASSED [ 46%]
+test_project.py::test_dynamic_quantity_grid_covers_high_demand_and_long_lead_optimum PASSED [ 50%]
+test_project.py::test_zero_volatility_zero_lead_and_full_cvar_are_finite PASSED [ 53%]
+test_project.py::test_mean_cvar_objective_selects_and_reports_consistent_optimum PASSED [ 57%]
+test_project.py::test_delivery_stress_has_exactly_five_levels PASSED     [ 60%]
+test_project.py::test_fallback_marks_reference_series_not_live PASSED    [ 64%]
+test_project.py::test_market_load_failure_is_logged_before_fallback PASSED [ 67%]
+test_project.py::test_invalid_scenarios_are_rejected PASSED              [ 71%]
+test_project.py::test_invalid_cost_parameters_are_rejected PASSED        [ 75%]
+test_project.py::test_optimizer_rejects_invalid_mean_demand[-1.0] PASSED [ 78%]
+test_project.py::test_optimizer_rejects_invalid_mean_demand[nan] PASSED  [ 82%]
+test_project.py::test_optimizer_rejects_invalid_mean_demand[inf] PASSED  [ 85%]
+test_project.py::test_scenario_rejects_nan_or_non_integer_count PASSED   [ 89%]
+test_project.py::test_delivery_stress_analysis_returns_five_finite_monotonic_levels PASSED [ 92%]
+test_project.py::test_crn_invariance_between_normal_and_student_t_at_alpha_zero PASSED [ 96%]
+test_project.py::test_mat4901_continuity_without_stockout_or_lead_time PASSED [100%]
+
+============================= 28 passed in 10.47s =============================
